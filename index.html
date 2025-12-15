@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tombola Online - Tabellone per Decine</title>
+    <title>Tombola Giox & Family</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -123,6 +123,7 @@
             flex-wrap: wrap;
             gap: 15px;
             align-items: center;
+            justify-content: center;
         }
 
         .btn {
@@ -137,23 +138,12 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            flex: 1;
-            min-width: 150px;
+            min-width: 180px;
             justify-content: center;
         }
 
         .btn-primary {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, var(--success), #27ae60);
-            color: white;
-        }
-
-        .btn-warning {
-            background: linear-gradient(135deg, var(--warning), #f3741f);
             color: white;
         }
 
@@ -205,7 +195,7 @@
             cursor: pointer;
         }
 
-        /* TABELLONE PER DECINE */
+        /* TABELLONE A 6 QUADRANTI */
         .tombola-board {
             background: rgba(0, 0, 0, 0.3);
             border-radius: var(--radius);
@@ -224,29 +214,52 @@
             font-size: 1.5rem;
         }
 
-        /* Tabella per decine */
-        .board-container {
-            overflow-x: auto;
-            padding: 20px;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 10px;
+        /* Griglia 3x2 dei quadranti */
+        .quadrants-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 25px;
+            max-width: 1200px;
             margin: 0 auto;
-            max-width: 1000px;
         }
 
-        .decade-table {
+        .quadrant {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        .quadrant:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .quadrant-header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--secondary);
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        /* Tabella 3 righe x 5 colonne dentro ogni quadrante */
+        .quadrant-table {
             width: 100%;
             border-collapse: separate;
-            border-spacing: 4px;
+            border-spacing: 8px;
             margin: 0 auto;
         }
 
-        .decade-table tr {
-            height: 65px;
+        .quadrant-table tr {
+            height: 60px;
         }
 
-        .decade-table td {
-            width: 10%;
+        .quadrant-table td {
+            width: 20%;
             text-align: center;
             vertical-align: middle;
             background: rgba(255, 255, 255, 0.08);
@@ -257,38 +270,22 @@
             transition: all 0.3s ease;
             position: relative;
             border: 2px solid transparent;
-            min-width: 60px;
+            min-width: 50px;
         }
 
-        .decade-table td:hover:not(.extracted):not(.last-extracted) {
+        .quadrant-table td:hover:not(.extracted):not(.last-extracted) {
             background: rgba(67, 97, 238, 0.3);
             transform: scale(1.05);
         }
 
-        /* Header delle decine */
-        .decade-header {
-            background: rgba(255, 255, 255, 0.1) !important;
-            font-size: 1rem !important;
-            color: var(--secondary);
-            font-weight: 600;
-            cursor: default !important;
-            border: 2px solid rgba(255, 255, 255, 0.2) !important;
-            width: 120px;
-        }
-
-        .decade-header:hover {
-            transform: none !important;
-            background: rgba(255, 255, 255, 0.1) !important;
-        }
-
         /* Numeri estratti */
-        .decade-table td.extracted {
+        .quadrant-table td.extracted {
             background: linear-gradient(135deg, var(--success), #27ae60);
             color: white;
             border-color: rgba(46, 204, 113, 0.5);
         }
 
-        .decade-table td.last-extracted {
+        .quadrant-table td.last-extracted {
             background: linear-gradient(135deg, var(--warning), #f3741f);
             color: white;
             border-color: rgba(248, 150, 30, 0.5);
@@ -303,13 +300,26 @@
             100% { box-shadow: 0 0 0 0 rgba(248, 150, 30, 0); }
         }
 
-        /* Bordo tra le decine */
-        .decade-table tr {
-            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        /* Tooltip Smorfia */
+        .smorfia-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            display: none;
+            z-index: 100;
+            border: 1px solid var(--warning);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
         }
 
-        .decade-table tr:last-child {
-            border-bottom: none;
+        .quadrant-table td:hover .smorfia-tooltip {
+            display: block;
         }
 
         /* Legenda */
@@ -338,22 +348,24 @@
         .extracted-color { background: var(--success); }
         .last-color { background: var(--warning); }
 
-        /* Annuncio vocale */
+        /* Annuncio vocale con Smorfia */
         .voice-announcement {
             position: fixed;
             top: 20px;
             right: 20px;
-            background: rgba(67, 97, 238, 0.9);
+            background: linear-gradient(135deg, #e91e63, #9c27b0);
             color: white;
             padding: 15px 25px;
-            border-radius: 50px;
+            border-radius: var(--radius);
             font-weight: 600;
             display: none;
-            align-items: center;
-            gap: 15px;
+            flex-direction: column;
+            gap: 10px;
             z-index: 1000;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             animation: slideIn 0.5s ease;
+            max-width: 350px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
         }
 
         @keyframes slideIn {
@@ -376,6 +388,88 @@
             0% { transform: scale(1); }
             50% { transform: scale(1.2); }
             100% { transform: scale(1); }
+        }
+
+        .announcement-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--warning);
+        }
+
+        .announcement-smorfia {
+            font-size: 1.1rem;
+            text-align: center;
+            font-style: italic;
+            color: var(--light);
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid var(--warning);
+        }
+
+        /* Cronologia */
+        .history-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .history-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 80px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .history-number {
+            padding: 10px 18px;
+            background: rgba(67, 97, 238, 0.3);
+            border-radius: 50px;
+            font-weight: 600;
+            min-width: 55px;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .history-number:hover {
+            background: rgba(67, 97, 238, 0.5);
+            transform: scale(1.1);
+        }
+
+        .history-number:hover::after {
+            content: attr(data-smorfia);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 100;
+            border: 1px solid var(--warning);
+        }
+
+        .history-number.last {
+            background: rgba(248, 150, 30, 0.6);
+            transform: scale(1.1);
         }
 
         /* Footer */
@@ -404,20 +498,33 @@
         }
 
         /* Responsive */
-        @media (max-width: 900px) {
-            .decade-table td {
+        @media (max-width: 1200px) {
+            .quadrants-container {
+                gap: 20px;
+                max-width: 1000px;
+            }
+            
+            .quadrant-table td {
                 font-size: 1.3rem;
                 height: 55px;
-                min-width: 50px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .quadrants-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(6, auto);
+                gap: 15px;
+                max-width: 600px;
+            }
+            
+            .quadrant-table td {
+                font-size: 1.3rem;
+                height: 50px;
             }
             
             .logo h1 {
                 font-size: 2rem;
-            }
-            
-            .decade-header {
-                width: 100px;
-                font-size: 0.9rem !important;
             }
             
             .voice-announcement {
@@ -438,21 +545,17 @@
             
             .controls {
                 flex-direction: column;
+                align-items: center;
             }
             
             .btn {
                 width: 100%;
+                max-width: 300px;
             }
             
-            .decade-table td {
+            .quadrant-table td {
                 font-size: 1.2rem;
-                height: 50px;
-                min-width: 45px;
-            }
-            
-            .decade-header {
-                width: 80px;
-                font-size: 0.8rem !important;
+                height: 45px;
             }
             
             .voice-control {
@@ -469,40 +572,59 @@
             .volume-control input[type="range"] {
                 width: 100%;
             }
+            
+            .announcement-number {
+                font-size: 1.8rem;
+            }
+            
+            .announcement-smorfia {
+                font-size: 1rem;
+            }
         }
 
         @media (max-width: 480px) {
-            .decade-table td {
-                font-size: 1rem;
-                height: 45px;
-                min-width: 40px;
-            }
-            
-            .board-container {
+            .quadrant {
                 padding: 10px;
             }
             
-            .decade-table {
-                border-spacing: 3px;
+            .quadrant-table td {
+                font-size: 1rem;
+                height: 40px;
             }
             
-            .decade-header {
-                width: 70px;
-                font-size: 0.7rem !important;
+            .quadrant-table {
+                border-spacing: 5px;
             }
             
             .voice-announcement {
                 font-size: 0.9rem;
                 padding: 12px 20px;
             }
+            
+            .history-number {
+                padding: 8px 15px;
+                min-width: 45px;
+            }
+            
+            .announcement-number {
+                font-size: 1.6rem;
+            }
+            
+            .announcement-smorfia {
+                font-size: 0.9rem;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Annuncio vocale -->
+    <!-- Annuncio vocale con Smorfia -->
     <div class="voice-announcement" id="voiceAnnouncement">
-        <i class="fas fa-volume-up"></i>
-        <span id="announcementText">Annuncio numero...</span>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+            <i class="fas fa-volume-up"></i>
+            <span id="announcementText">Annuncio numero...</span>
+        </div>
+        <div class="announcement-number" id="announcementNumber">-</div>
+        <div class="announcement-smorfia" id="announcementSmorfia">Smorfia Napoletana</div>
     </div>
 
     <div class="container">
@@ -542,32 +664,22 @@
                 <button class="btn btn-primary" id="extractBtn">
                     <i class="fas fa-dice"></i> Estrai Numero
                 </button>
-                <button class="btn btn-success" id="autoBtn">
-                    <i class="fas fa-play"></i> Auto (3s)
-                </button>
-                <button class="btn btn-warning" id="fastBtn">
-                    <i class="fas fa-bolt"></i> Veloce (1s)
-                </button>
                 <button class="btn btn-danger" id="resetBtn">
                     <i class="fas fa-redo"></i> Reset Partita
                 </button>
             </div>
         </div>
 
-        <!-- TABELLONE PER DECINE -->
+        <!-- TABELLONE A 6 QUADRANTI -->
         <div class="tombola-board">
             <div class="board-title">
                 <i class="fas fa-th-large"></i>
-                <span>TABELLONE PER DECINE</span>
+                <span>TABELLONE DELLA TOMBOLA</span>
             </div>
             
-            <!-- Tabella 9 righe × 10 colonne -->
-            <div class="board-container">
-                <table class="decade-table" id="tombolaTable">
-                    <tbody id="tableBody">
-                        <!-- 9 righe (decine) da 10 numeri ciascuna -->
-                    </tbody>
-                </table>
+            <!-- Griglia 3x2 dei quadranti -->
+            <div class="quadrants-container" id="quadrantsContainer">
+                <!-- I 6 quadranti saranno generati via JavaScript -->
             </div>
             
             <!-- Legenda -->
@@ -588,24 +700,23 @@
         </div>
 
         <!-- Cronologia -->
-        <div class="history-panel" style="background: rgba(255, 255, 255, 0.05); border-radius: var(--radius); padding: 25px; margin-bottom: 30px; border: 1px solid rgba(255, 255, 255, 0.1);">
-            <div class="history-title" style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 1.3rem;">
+        <div class="history-panel">
+            <div class="history-title">
                 <i class="fas fa-history"></i>
                 <span>Cronologia Estrazioni (ultimi 15)</span>
             </div>
-            <div class="history-list" id="historyList" style="display: flex; flex-wrap: wrap; gap: 10px; min-height: 80px; padding: 15px; background: rgba(0, 0, 0, 0.2); border-radius: 10px;">
+            <div class="history-list" id="historyList">
                 <!-- Cronologia verrà popolata qui -->
             </div>
         </div>
 
         <!-- Footer -->
         <footer>
-            <p>Tombola Online - Con annuncio vocale dei numeri</p>
+            <p>Tombola Online - Con annuncio vocale e Smorfia Napoletana</p>
             <div class="shortcuts">
                 <span><kbd>Spazio</kbd> Estrai</span>
-                <span><kbd>A</kbd> Auto</span>
                 <span><kbd>R</kbd> Reset</span>
-                <span><kbd>ESC</kbd> Ferma</span>
+                <span><kbd>Ctrl+V</kbd> Voce</span>
             </div>
             <p style="margin-top: 15px; font-size: 0.8rem;">
                 Compatibile con tutti i dispositivi - Salva questa pagina nei preferiti
@@ -636,26 +747,91 @@
             86: "ottantasei", 87: "ottantasette", 88: "ottantotto", 89: "ottantanove", 90: "novanta"
         };
 
+        // Smorfia Napoletana - Valori tradizionali
+        const smorfiaNapoletana = {
+            1: "L'Italia", 2: "'A piccerella", 3: "'A jatta", 4: "'O puorco", 5: "'A mana",
+            6: "Chella che guarda 'nterra", 7: "'O vase", 8: "'A maronna", 9: "'A figliata",
+            10: "'E fasule", 11: "'E suricille", 12: "'O surdato", 13: "Sant'Antonio",
+            14: "'O mbriaco", 15: "'O guaglione", 16: "'O culo", 17: "'A disgrazia",
+            18: "'O sanghe", 19: "'A resata", 20: "'A festa", 21: "'A femmena annura",
+            22: "'O pazzo", 23: "'O scemo", 24: "'E gguardie", 25: "Natale",
+            26: "'Nzinella", 27: "'O cantero", 28: "'E zzizze", 29: "'O pate d'e ccriature",
+            30: "'E ppalle d'o tenente", 31: "'O padrone 'e casa", 32: "'O capitone",
+            33: "L'anne 'e Cristo", 34: "'A capa", 35: "L'aucielluzzo", 36: "'E castagnelle",
+            37: "'O monaco", 38: "'E mmazzate", 39: "'A funa 'nganna", 40: "'A paposcia",
+            41: "'O curtiello", 42: "'O ccafè", 43: "'A femmena 'ncopp' 'o balcone",
+            44: "'E ccancelle", 45: "'O vino buono", 46: "'E denare", 47: "'O muorto",
+            48: "'O muorto che parla", 49: "'O piezzo 'e carne", 50: "'O ppane",
+            51: "'O ciardino", 52: "'A mamma", 53: "'O viecchio", 54: "'O cappiello",
+            55: "'A museca", 56: "'A caruta", 57: "'O scartellato", 58: "'O paccotto",
+            59: "'E pile", 60: "'O lament", 61: "'O cacciatore", 62: "'O muorto acciso",
+            63: "'A sposa", 64: "'A sciammeria", 65: "'O chianto", 66: "'E ddoie zetelle",
+            67: "'O totano int'a chitarra", 68: "'A zuppa cotta", 69: "Sottosopra",
+            70: "'O palazzo", 71: "L'ommo 'e merda", 72: "'A meraviglia", 73: "'O spitale",
+            74: "'A rotta", 75: "Pulcinella", 76: "'A funtana", 77: "'E riavulille",
+            78: "'A bella figliola", 79: "'O mariuolo", 80: "'A vocca", 81: "'E sciure",
+            82: "'A tavula 'mbandita", 83: "'O maletiempo", 84: "'A chiesa", 85: "L'aneme 'o priatorio",
+            86: "'A puteca", 87: "'E perucchie", 88: "'E casecavalle", 89: "'A vecchia",
+            90: "'A paura"
+        };
+
+        // Mappatura dei numeri per i quadranti 3x5 con LOGICA SEQUENZIALE
+        const quadrantMapping = [
+            // QUADRANTE 1 (numeri 1-25 in gruppi di 5)
+            [
+                [1, 2, 3, 4, 5],
+                [11, 12, 13, 14, 15],
+                [21, 22, 23, 24, 25]
+            ],
+            // QUADRANTE 2 (numeri 6-30 in gruppi di 5)
+            [
+                [6, 7, 8, 9, 10],
+                [16, 17, 18, 19, 20],
+                [26, 27, 28, 29, 30]
+            ],
+            // QUADRANTE 3 (numeri 31-55 in gruppi di 5)
+            [
+                [31, 32, 33, 34, 35],
+                [41, 42, 43, 44, 45],
+                [51, 52, 53, 54, 55]
+            ],
+            // QUADRANTE 4 (numeri 36-60 in gruppi di 5)
+            [
+                [36, 37, 38, 39, 40],
+                [46, 47, 48, 49, 50],
+                [56, 57, 58, 59, 60]
+            ],
+            // QUADRANTE 5 (numeri 61-85 in gruppi di 5)
+            [
+                [61, 62, 63, 64, 65],
+                [71, 72, 73, 74, 75],
+                [81, 82, 83, 84, 85]
+            ],
+            // QUADRANTE 6 (numeri 66-90 in gruppi di 5)
+            [
+                [66, 67, 68, 69, 70],
+                [76, 77, 78, 79, 80],
+                [86, 87, 88, 89, 90]
+            ]
+        ];
+
         class TombolaGame {
             constructor() {
                 this.allNumbers = Array.from({ length: 90 }, (_, i) => i + 1);
                 this.availableNumbers = [...this.allNumbers];
                 this.extractedNumbers = [];
                 this.lastExtracted = null;
-                this.isAutoMode = false;
-                this.isFastMode = false;
-                this.autoInterval = null;
-                this.historyLimit = 15;
                 this.voiceEnabled = true;
                 this.volume = 0.7;
                 this.speechSynth = null;
+                this.historyLimit = 15;
                 
                 this.init();
             }
             
             init() {
                 this.initSpeechSynthesis();
-                this.createTableByDecades();
+                this.createQuadrants();
                 this.setupEventListeners();
                 this.updateStats();
             }
@@ -677,7 +853,7 @@
                 }
             }
             
-            // Annuncia il numero vocalmente
+            // Annuncia il numero vocalmente con la Smorfia
             announceNumber(number) {
                 if (!this.voiceEnabled || !this.speechSynth) return;
                 
@@ -687,18 +863,27 @@
                 // Ferma eventuali annunci in corso
                 this.speechSynth.cancel();
                 
-                const textToSpeak = `Numero ${numeriInParole[number]}`;
+                const numeroInParole = numeriInParole[number];
+                const smorfia = smorfiaNapoletana[number];
                 
-                // Mostra annuncio visivo
+                // Testo completo per l'annuncio vocale
+                const textToSpeak = `Numero ${numeroInParole} - ${smorfia}`;
+                
+                // Mostra annuncio visivo completo
                 const announcement = document.getElementById('voiceAnnouncement');
                 const announcementText = document.getElementById('announcementText');
-                announcementText.textContent = `Numero ${number} - ${numeriInParole[number]}`;
+                const announcementNumber = document.getElementById('announcementNumber');
+                const announcementSmorfia = document.getElementById('announcementSmorfia');
+                
+                announcementText.textContent = `Numero estratto:`;
+                announcementNumber.textContent = number;
+                announcementSmorfia.textContent = smorfia;
                 announcement.style.display = 'flex';
                 
                 // Crea l'annuncio vocale
                 const utterance = new SpeechSynthesisUtterance(textToSpeak);
                 utterance.lang = 'it-IT';
-                utterance.rate = 0.9; // Velocità leggermente ridotta
+                utterance.rate = 0.85; // Velocità ridotta per chiarezza
                 utterance.pitch = 1.2; // Tono più alto (voce femminile)
                 utterance.volume = this.volume;
                 
@@ -718,13 +903,13 @@
                 
                 // Eventi per l'annuncio
                 utterance.onstart = () => {
-                    announcement.style.background = 'rgba(67, 97, 238, 0.9)';
+                    announcement.style.background = 'linear-gradient(135deg, #e91e63, #9c27b0)';
                 };
                 
                 utterance.onend = () => {
                     setTimeout(() => {
                         announcement.style.display = 'none';
-                    }, 1000);
+                    }, 2000);
                 };
                 
                 utterance.onerror = (event) => {
@@ -735,35 +920,66 @@
                 // Avvia l'annuncio
                 this.speechSynth.speak(utterance);
                 
-                // Nascondi l'annuncio visivo dopo 3 secondi (in caso di problemi con onend)
+                // Nascondi l'annuncio visivo dopo 5 secondi
                 setTimeout(() => {
                     announcement.style.display = 'none';
-                }, 3000);
+                }, 5000);
             }
             
-            // Crea il tabellone organizzato per decine
-            createTableByDecades() {
-                const tableBody = document.getElementById('tableBody');
-                tableBody.innerHTML = '';
+            // Crea i 6 quadranti con tooltip Smorfia
+            createQuadrants() {
+                const container = document.getElementById('quadrantsContainer');
+                container.innerHTML = '';
                 
-                // Crea 9 righe (decine: 1-10, 11-20, ..., 81-90)
-                for (let decade = 0; decade < 9; decade++) {
+                for (let quadrantIndex = 0; quadrantIndex < 6; quadrantIndex++) {
+                    const quadrant = document.createElement('div');
+                    quadrant.className = 'quadrant';
+                    quadrant.id = `quadrant-${quadrantIndex + 1}`;
+                    
+                    // Titolo del quadrante
+                    const numbers = quadrantMapping[quadrantIndex].flat();
+                    const minNum = Math.min(...numbers);
+                    const maxNum = Math.max(...numbers);
+                    quadrant.innerHTML = `
+                        <div class="quadrant-header">QUADRANTE ${quadrantIndex + 1} (${minNum}-${maxNum})</div>
+                        <table class="quadrant-table" id="table-${quadrantIndex}">
+                            <tbody id="tbody-${quadrantIndex}"></tbody>
+                        </table>
+                    `;
+                    
+                    container.appendChild(quadrant);
+                    this.createQuadrantTable(quadrantIndex);
+                }
+            }
+            
+            // Crea la tabella 3x5 per ogni quadrante con tooltip Smorfia
+            createQuadrantTable(quadrantIndex) {
+                const tbody = document.getElementById(`tbody-${quadrantIndex}`);
+                tbody.innerHTML = '';
+                
+                const numbersMatrix = quadrantMapping[quadrantIndex];
+                
+                // Crea 3 righe
+                for (let row = 0; row < 3; row++) {
                     const tr = document.createElement('tr');
                     
-                    // Crea la cella header con il range della decina
-                    const th = document.createElement('td');
-                    th.className = 'decade-header';
-                    th.textContent = `${(decade * 10) + 1}-${(decade * 10) + 10}`;
-                    tr.appendChild(th);
-                    
-                    // Crea 10 celle per i numeri della decina
-                    for (let i = 0; i < 10; i++) {
-                        const number = (decade * 10) + i + 1;
+                    // Crea 5 colonne
+                    for (let col = 0; col < 5; col++) {
+                        const number = numbersMatrix[row][col];
+                        const smorfia = smorfiaNapoletana[number];
+                        
                         const td = document.createElement('td');
                         td.id = `cell-${number}`;
                         td.dataset.number = number;
+                        td.dataset.smorfia = smorfia;
                         td.textContent = number;
                         td.title = `Numero ${number} - ${numeriInParole[number]}`;
+                        
+                        // Aggiungi tooltip Smorfia
+                        const tooltip = document.createElement('div');
+                        tooltip.className = 'smorfia-tooltip';
+                        tooltip.textContent = smorfia;
+                        td.appendChild(tooltip);
                         
                         td.addEventListener('click', () => {
                             this.showNumberInfo(number);
@@ -772,7 +988,7 @@
                         tr.appendChild(td);
                     }
                     
-                    tableBody.appendChild(tr);
+                    tbody.appendChild(tr);
                 }
             }
             
@@ -794,7 +1010,7 @@
                 this.updateHistory();
                 this.playExtractionSound(extractedNumber);
                 
-                // Annuncia il numero vocalmente
+                // Annuncia il numero vocalmente con Smorfia
                 this.announceNumber(extractedNumber);
                 
                 return extractedNumber;
@@ -820,10 +1036,27 @@
                     const lastElement = document.getElementById(`cell-${this.lastExtracted}`);
                     if (lastElement) {
                         lastElement.classList.add('last-extracted');
-                        lastElement.scrollIntoView({ 
-                            behavior: 'smooth', 
-                            block: 'center' 
+                        
+                        // Evidenzia il quadrante contenente l'ultimo estratto
+                        document.querySelectorAll('.quadrant').forEach(q => {
+                            q.style.borderColor = 'rgba(255, 255, 255, 0.1)';
                         });
+                        
+                        // Trova il quadrante che contiene il numero
+                        for (let i = 0; i < 6; i++) {
+                            const numbers = quadrantMapping[i].flat();
+                            if (numbers.includes(this.lastExtracted)) {
+                                const quadrantElement = document.getElementById(`quadrant-${i + 1}`);
+                                if (quadrantElement) {
+                                    quadrantElement.style.borderColor = 'var(--warning)';
+                                    quadrantElement.scrollIntoView({ 
+                                        behavior: 'smooth', 
+                                        block: 'center' 
+                                    });
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -833,7 +1066,7 @@
                 document.getElementById('lastNumber').textContent = this.lastExtracted || '-';
             }
             
-            // Aggiorna la cronologia
+            // Aggiorna la cronologia con Smorfia
             updateHistory() {
                 const historyList = document.getElementById('historyList');
                 historyList.innerHTML = '';
@@ -841,19 +1074,12 @@
                 const lastNumbers = [...this.extractedNumbers].reverse().slice(0, this.historyLimit);
                 
                 lastNumbers.forEach((num, index) => {
+                    const smorfia = smorfiaNapoletana[num];
                     const historyItem = document.createElement('div');
                     historyItem.className = `history-number ${index === 0 ? 'last' : ''}`;
                     historyItem.textContent = num;
-                    historyItem.title = `Estratto come ${this.extractedNumbers.length - this.extractedNumbers.indexOf(num)}° - ${numeriInParole[num]}`;
-                    historyItem.style.cssText = 'padding: 10px 18px; background: rgba(67, 97, 238, 0.3); border-radius: 50px; font-weight: 600; min-width: 55px; text-align: center; transition: all 0.3s ease;';
-                    historyItem.addEventListener('mouseenter', function() {
-                        this.style.transform = 'scale(1.1)';
-                        this.style.background = 'rgba(67, 97, 238, 0.5)';
-                    });
-                    historyItem.addEventListener('mouseleave', function() {
-                        this.style.transform = 'scale(1)';
-                        this.style.background = index === 0 ? 'rgba(248, 150, 30, 0.6)' : 'rgba(67, 97, 238, 0.3)';
-                    });
+                    historyItem.dataset.smorfia = smorfia;
+                    historyItem.title = `Numero ${num} - ${smorfia}`;
                     
                     if (index === 0) {
                         historyItem.style.background = 'rgba(248, 150, 30, 0.6)';
@@ -864,13 +1090,14 @@
                 });
             }
             
-            // Mostra info numero
+            // Mostra info numero con Smorfia
             showNumberInfo(number) {
                 const isExtracted = this.extractedNumbers.includes(number);
                 const position = isExtracted ? this.extractedNumbers.indexOf(number) + 1 : null;
+                const smorfia = smorfiaNapoletana[number];
                 const message = isExtracted 
-                    ? `✅ Il numero ${number} (${numeriInParole[number]}) è stato estratto per ${position}°!`
-                    : `⏳ Il numero ${number} (${numeriInParole[number]}) non è ancora stato estratto`;
+                    ? `✅ Numero ${number} (${numeriInParole[number]})\n📜 Smorfia: ${smorfia}\n🎯 Estratto per ${position}°!`
+                    : `⏳ Numero ${number} (${numeriInParole[number]})\n📜 Smorfia: ${smorfia}\n⏳ Non ancora estratto`;
                 
                 alert(message);
                 
@@ -882,8 +1109,6 @@
             
             // Tombola completata
             showTombolaComplete() {
-                this.stopAutoMode();
-                
                 // Effetto festa
                 document.body.style.animation = 'celebrate 3s ease';
                 setTimeout(() => {
@@ -892,65 +1117,13 @@
                 
                 // Annuncio vocale finale
                 if (this.voiceEnabled && this.speechSynth) {
-                    const utterance = new SpeechSynthesisUtterance("Tombola completata! Tutti i numeri sono stati estratti!");
+                    const utterance = new SpeechSynthesisUtterance("Tombola completata! Tutti i numeri sono stati estratti! Viva la Smorfia Napoletana!");
                     utterance.lang = 'it-IT';
                     utterance.volume = this.volume;
                     this.speechSynth.speak(utterance);
                 }
                 
-                alert('🎉🎊 TOMBOLA COMPLETATA! 🎊🎉\n\nTutti i 90 numeri sono stati estratti!\n\nClicca "Reset" per iniziare una nuova partita.');
-            }
-            
-            // Gestione modalità auto
-            startAutoMode(isFast = false) {
-                if (this.isAutoMode) return;
-                
-                this.isAutoMode = true;
-                this.isFastMode = isFast;
-                
-                const autoBtn = document.getElementById('autoBtn');
-                const fastBtn = document.getElementById('fastBtn');
-                
-                autoBtn.innerHTML = '<i class="fas fa-pause"></i> Ferma Auto';
-                autoBtn.classList.remove('btn-success');
-                autoBtn.classList.add('btn-danger');
-                
-                fastBtn.disabled = true;
-                
-                const intervalTime = isFast ? 1000 : 3000;
-                this.autoInterval = setInterval(() => {
-                    if (this.availableNumbers.length > 0) {
-                        this.extractNumber();
-                    } else {
-                        this.stopAutoMode();
-                    }
-                }, intervalTime);
-            }
-            
-            stopAutoMode() {
-                if (!this.isAutoMode) return;
-                
-                this.isAutoMode = false;
-                this.isFastMode = false;
-                
-                clearInterval(this.autoInterval);
-                
-                const autoBtn = document.getElementById('autoBtn');
-                const fastBtn = document.getElementById('fastBtn');
-                
-                autoBtn.innerHTML = '<i class="fas fa-play"></i> Auto (3s)';
-                autoBtn.classList.remove('btn-danger');
-                autoBtn.classList.add('btn-success');
-                
-                fastBtn.disabled = false;
-            }
-            
-            toggleAutoMode(isFast = false) {
-                if (this.isAutoMode) {
-                    this.stopAutoMode();
-                } else {
-                    this.startAutoMode(isFast);
-                }
+                alert('🎉🎊 TOMBOLA COMPLETATA! 🎊🎉\n\nTutti i 90 numeri sono stati estratti!\n\n📜 La Smorfia Napoletana ha parlato!\n\nClicca "Reset" per iniziare una nuova partita.');
             }
             
             // Reset partita
@@ -960,15 +1133,18 @@
                     return;
                 }
                 
-                this.stopAutoMode();
-                
                 this.availableNumbers = [...this.allNumbers];
                 this.extractedNumbers = [];
                 this.lastExtracted = null;
                 
                 // Reset tabellone
-                document.querySelectorAll('.decade-table td:not(.decade-header)').forEach(td => {
+                document.querySelectorAll('.quadrant-table td').forEach(td => {
                     td.classList.remove('extracted', 'last-extracted');
+                });
+                
+                // Reset bordi quadranti
+                document.querySelectorAll('.quadrant').forEach(q => {
+                    q.style.borderColor = '';
                 });
                 
                 this.updateStats();
@@ -1013,14 +1189,6 @@
                     this.extractNumber();
                 });
                 
-                document.getElementById('autoBtn').addEventListener('click', () => {
-                    this.toggleAutoMode(false);
-                });
-                
-                document.getElementById('fastBtn').addEventListener('click', () => {
-                    this.toggleAutoMode(true);
-                });
-                
                 document.getElementById('resetBtn').addEventListener('click', () => {
                     this.resetGame();
                 });
@@ -1052,28 +1220,13 @@
                         case ' ':
                         case 'spacebar':
                             event.preventDefault();
-                            if (!this.isAutoMode) {
-                                this.extractNumber();
-                            }
-                            break;
-                            
-                        case 'a':
-                            if (event.ctrlKey || event.metaKey) {
-                                event.preventDefault();
-                                this.toggleAutoMode(false);
-                            }
+                            this.extractNumber();
                             break;
                             
                         case 'r':
                             if (event.ctrlKey || event.metaKey) {
                                 event.preventDefault();
                                 this.resetGame();
-                            }
-                            break;
-                            
-                        case 'escape':
-                            if (this.isAutoMode) {
-                                this.stopAutoMode();
                             }
                             break;
                             
@@ -1107,20 +1260,18 @@
         document.addEventListener('DOMContentLoaded', () => {
             window.tombolaGame = new TombolaGame();
             
-            console.log('🎲 Tombola con Annuncio Vocale Caricata!');
-            console.log('Tabellone: 9 righe × 10 colonne (1-10, 11-20, ..., 81-90)');
+            console.log('🎲 Tombola Giox & Family con Smorfia Napoletana Caricata!');
+            console.log('Tabellone: 6 quadranti 3x5 con logica sequenziale');
             console.log('Scorciatoie:');
             console.log('- Spazio = Estrai');
-            console.log('- Ctrl+A = Auto');
             console.log('- Ctrl+R = Reset');
             console.log('- Ctrl+V = Toggle Voce');
-            console.log('- ESC = Ferma Auto');
             
             // Messaggio iniziale di benvenuto (solo se la voce è attiva)
             setTimeout(() => {
                 const voiceToggle = document.getElementById('voiceToggle');
                 if (voiceToggle.checked && window.tombolaGame.speechSynth) {
-                    const welcomeMsg = new SpeechSynthesisUtterance("Benvenuti alla Tombola! Pronti per estrarre i numeri!");
+                    const welcomeMsg = new SpeechSynthesisUtterance("Benvenuti alla Tombola Giox e Family! Con la Smorfia Napoletana! Pronti per estrarre i numeri!");
                     welcomeMsg.lang = 'it-IT';
                     welcomeMsg.volume = window.tombolaGame.volume;
                     window.tombolaGame.speechSynth.speak(welcomeMsg);
