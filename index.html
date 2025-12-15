@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tombola Online - Tabellone per Decine</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #4cc9f0;
+            --success: #2ecc71;
+            --warning: #f8961e;
+            --danger: #f72585;
+            --dark: #1a1a2e;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo i {
+            font-size: 3rem;
+            color: var(--secondary);
+        }
+
+        .logo h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        /* Pannello controllo */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stats {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-item {
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        #lastNumber {
+            color: var(--warning);
+            font-size: 3rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 150px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #27ae60);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #f3741f);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #e91e63);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Controllo voce */
+        .voice-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .voice-control label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .voice-control input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 20px;
+        }
+
+        .volume-control input[type="range"] {
+            width: 100px;
+            cursor: pointer;
+        }
+
+        /* TABELLONE PER DECINE */
+        .tombola-board {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .board-title {
+            text-align: center;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 1.5rem;
+        }
+
+        /* Tabella per decine */
+        .board-container {
+            overflow-x: auto;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin: 0 auto;
+            max-width: 1000px;
+        }
+
+        .decade-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 4px;
+            margin: 0 auto;
+        }
+
+        .decade-table tr {
+            height: 65px;
+        }
+
+        .decade-table td {
+            width: 10%;
+            text-align: center;
+            vertical-align: middle;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+            min-width: 60px;
+        }
+
+        .decade-table td:hover:not(.extracted):not(.last-extracted) {
+            background: rgba(67, 97, 238, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Header delle decine */
+        .decade-header {
+            background: rgba(255, 255, 255, 0.1) !important;
+            font-size: 1rem !important;
+            color: var(--secondary);
+            font-weight: 600;
+            cursor: default !important;
+            border: 2px solid rgba(255, 255, 255, 0.2) !important;
+            width: 120px;
+        }
+
+        .decade-header:hover {
+            transform: none !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        /* Numeri estratti */
+        .decade-table td.extracted {
+            background: linear-gradient(135deg, var(--success), #27ae60);
+            color: white;
+            border-color: rgba(46, 204, 113, 0.5);
+        }
+
+        .decade-table td.last-extracted {
+            background: linear-gradient(135deg, var(--warning), #f3741f);
+            color: white;
+            border-color: rgba(248, 150, 30, 0.5);
+            animation: pulse 1.5s infinite;
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(248, 150, 30, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(248, 150, 30, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(248, 150, 30, 0); }
+        }
+
+        /* Bordo tra le decine */
+        .decade-table tr {
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .decade-table tr:last-child {
+            border-bottom: none;
+        }
+
+        /* Legenda */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .normal-color { background: rgba(255, 255, 255, 0.1); }
+        .extracted-color { background: var(--success); }
+        .last-color { background: var(--warning); }
+
+        /* Annuncio vocale */
+        .voice-announcement {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(67, 97, 238, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .voice-announcement i {
+            font-size: 1.5rem;
+            animation: pulse2 1.5s infinite;
+        }
+
+        @keyframes pulse2 {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+        }
+
+        .shortcuts {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        kbd {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .decade-table td {
+                font-size: 1.3rem;
+                height: 55px;
+                min-width: 50px;
+            }
+            
+            .logo h1 {
+                font-size: 2rem;
+            }
+            
+            .decade-header {
+                width: 100px;
+                font-size: 0.9rem !important;
+            }
+            
+            .voice-announcement {
+                top: auto;
+                bottom: 20px;
+                right: 50%;
+                transform: translateX(50%);
+                width: 90%;
+                max-width: 400px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .control-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .decade-table td {
+                font-size: 1.2rem;
+                height: 50px;
+                min-width: 45px;
+            }
+            
+            .decade-header {
+                width: 80px;
+                font-size: 0.8rem !important;
+            }
+            
+            .voice-control {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .volume-control {
+                margin-left: 0;
+                margin-top: 10px;
+                width: 100%;
+            }
+            
+            .volume-control input[type="range"] {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .decade-table td {
+                font-size: 1rem;
+                height: 45px;
+                min-width: 40px;
+            }
+            
+            .board-container {
+                padding: 10px;
+            }
+            
+            .decade-table {
+                border-spacing: 3px;
+            }
+            
+            .decade-header {
+                width: 70px;
+                font-size: 0.7rem !important;
+            }
+            
+            .voice-announcement {
+                font-size: 0.9rem;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Annuncio vocale -->
+    <div class="voice-announcement" id="voiceAnnouncement">
+        <i class="fas fa-volume-up"></i>
+        <span id="announcementText">Annuncio numero...</span>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-dice"></i>
+                <h1>TOMBOLA GIOX & FAMILY</h1>
+            </div>
+            <p class="subtitle">W il mandingo di Tivoli</p>
+        </header>
+
+        <!-- Pannello di controllo -->
+        <div class="control-panel">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Ultimo estratto:</div>
+                    <div class="stat-value" id="lastNumber">-</div>
+                </div>
+                
+                <!-- Controllo voce -->
+                <div class="voice-control">
+                    <label for="voiceToggle">
+                        <input type="checkbox" id="voiceToggle" checked>
+                        <span>Annuncio vocale</span>
+                        <i class="fas fa-female" style="color: #f72585;"></i>
+                    </label>
+                    
+                    <div class="volume-control">
+                        <i class="fas fa-volume-down"></i>
+                        <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="0.7">
+                        <i class="fas fa-volume-up"></i>
+                    </div>
+                </div>
+           </div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" id="extractBtn">
+                    <i class="fas fa-dice"></i> Estrai Numero
+                </button>
+                <button class="btn btn-success" id="autoBtn">
+                    <i class="fas fa-play"></i> Auto (3s)
+                </button>
+                <button class="btn btn-warning" id="fastBtn">
+                    <i class="fas fa-bolt"></i> Veloce (1s)
+                </button>
+                <button class="btn btn-danger" id="resetBtn">
+                    <i class="fas fa-redo"></i> Reset Partita
+                </button>
+            </div>
+        </div>
+
+        <!-- TABELLONE PER DECINE -->
+        <div class="tombola-board">
+            <div class="board-title">
+                <i class="fas fa-th-large"></i>
+                <span>TABELLONE PER DECINE</span>
+            </div>
+            
+            <!-- Tabella 9 righe × 10 colonne -->
+            <div class="board-container">
+                <table class="decade-table" id="tombolaTable">
+                    <tbody id="tableBody">
+                        <!-- 9 righe (decine) da 10 numeri ciascuna -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Legenda -->
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-color normal-color"></span>
+                    <span>Da estrarre</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color extracted-color"></span>
+                    <span>Estratto</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color last-color"></span>
+                    <span>Ultimo estratto</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cronologia -->
+        <div class="history-panel" style="background: rgba(255, 255, 255, 0.05); border-radius: var(--radius); padding: 25px; margin-bottom: 30px; border: 1px solid rgba(255, 255, 255, 0.1);">
+            <div class="history-title" style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 1.3rem;">
+                <i class="fas fa-history"></i>
+                <span>Cronologia Estrazioni (ultimi 15)</span>
+            </div>
+            <div class="history-list" id="historyList" style="display: flex; flex-wrap: wrap; gap: 10px; min-height: 80px; padding: 15px; background: rgba(0, 0, 0, 0.2); border-radius: 10px;">
+                <!-- Cronologia verrà popolata qui -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Tombola Online - Con annuncio vocale dei numeri</p>
+            <div class="shortcuts">
+                <span><kbd>Spazio</kbd> Estrai</span>
+                <span><kbd>A</kbd> Auto</span>
+                <span><kbd>R</kbd> Reset</span>
+                <span><kbd>ESC</kbd> Ferma</span>
+            </div>
+            <p style="margin-top: 15px; font-size: 0.8rem;">
+                Compatibile con tutti i dispositivi - Salva questa pagina nei preferiti
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Nomi dei numeri in italiano per l'annuncio vocale
+        const numeriInParole = {
+            1: "uno", 2: "due", 3: "tre", 4: "quattro", 5: "cinque",
+            6: "sei", 7: "sette", 8: "otto", 9: "nove", 10: "dieci",
+            11: "undici", 12: "dodici", 13: "tredici", 14: "quattordici", 15: "quindici",
+            16: "sedici", 17: "diciassette", 18: "diciotto", 19: "diciannove", 20: "venti",
+            21: "ventuno", 22: "ventidue", 23: "ventitré", 24: "ventiquattro", 25: "venticinque",
+            26: "ventisei", 27: "ventisette", 28: "ventotto", 29: "ventinove", 30: "trenta",
+            31: "trentuno", 32: "trentadue", 33: "trentatré", 34: "trentaquattro", 35: "trentacinque",
+            36: "trentasei", 37: "trentasette", 38: "trentotto", 39: "trentanove", 40: "quaranta",
+            41: "quarantuno", 42: "quarantadue", 43: "quarantatré", 44: "quarantaquattro", 45: "quarantacinque",
+            46: "quarantasei", 47: "quarantasette", 48: "quarantotto", 49: "quarantanove", 50: "cinquanta",
+            51: "cinquantuno", 52: "cinquantadue", 53: "cinquantatré", 54: "cinquantaquattro", 55: "cinquantacinque",
+            56: "cinquantasei", 57: "cinquantasette", 58: "cinquantotto", 59: "cinquantanove", 60: "sessanta",
+            61: "sessantuno", 62: "sessantadue", 63: "sessantatré", 64: "sessantaquattro", 65: "sessantacinque",
+            66: "sessantasei", 67: "sessantasette", 68: "sessantotto", 69: "sessantanove", 70: "settanta",
+            71: "settantuno", 72: "settantadue", 73: "settantatré", 74: "settantaquattro", 75: "settantacinque",
+            76: "settantasei", 77: "settantasette", 78: "settantotto", 79: "settantanove", 80: "ottanta",
+            81: "ottantuno", 82: "ottantadue", 83: "ottantatré", 84: "ottantaquattro", 85: "ottantacinque",
+            86: "ottantasei", 87: "ottantasette", 88: "ottantotto", 89: "ottantanove", 90: "novanta"
+        };
+
+        class TombolaGame {
+            constructor() {
+                this.allNumbers = Array.from({ length: 90 }, (_, i) => i + 1);
+                this.availableNumbers = [...this.allNumbers];
+                this.extractedNumbers = [];
+                this.lastExtracted = null;
+                this.isAutoMode = false;
+                this.isFastMode = false;
+                this.autoInterval = null;
+                this.historyLimit = 15;
+                this.voiceEnabled = true;
+                this.volume = 0.7;
+                this.speechSynth = null;
+                
+                this.init();
+            }
+            
+            init() {
+                this.initSpeechSynthesis();
+                this.createTableByDecades();
+                this.setupEventListeners();
+                this.updateStats();
+            }
+            
+            // Inizializza la sintesi vocale
+            initSpeechSynthesis() {
+                if ('speechSynthesis' in window) {
+                    this.speechSynth = window.speechSynthesis;
+                    
+                    // Carica le voci disponibili
+                    setTimeout(() => {
+                        const voices = this.speechSynth.getVoices();
+                        console.log('Voci disponibili:', voices.map(v => v.name));
+                    }, 1000);
+                } else {
+                    console.warn('La sintesi vocale non è supportata dal browser');
+                    this.voiceEnabled = false;
+                    document.getElementById('voiceToggle').disabled = true;
+                }
+            }
+            
+            // Annuncia il numero vocalmente
+            announceNumber(number) {
+                if (!this.voiceEnabled || !this.speechSynth) return;
+                
+                // Controlla se la casella è attiva
+                if (!document.getElementById('voiceToggle').checked) return;
+                
+                // Ferma eventuali annunci in corso
+                this.speechSynth.cancel();
+                
+                const textToSpeak = `Numero ${numeriInParole[number]}`;
+                
+                // Mostra annuncio visivo
+                const announcement = document.getElementById('voiceAnnouncement');
+                const announcementText = document.getElementById('announcementText');
+                announcementText.textContent = `Numero ${number} - ${numeriInParole[number]}`;
+                announcement.style.display = 'flex';
+                
+                // Crea l'annuncio vocale
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                utterance.lang = 'it-IT';
+                utterance.rate = 0.9; // Velocità leggermente ridotta
+                utterance.pitch = 1.2; // Tono più alto (voce femminile)
+                utterance.volume = this.volume;
+                
+                // Prova a selezionare una voce femminile
+                const voices = this.speechSynth.getVoices();
+                const femaleVoice = voices.find(voice => 
+                    voice.lang === 'it-IT' && 
+                    (voice.name.toLowerCase().includes('female') || 
+                     voice.name.toLowerCase().includes('femm') ||
+                     voice.name.toLowerCase().includes('zira') ||
+                     voice.name.toLowerCase().includes('elisa'))
+                );
+                
+                if (femaleVoice) {
+                    utterance.voice = femaleVoice;
+                }
+                
+                // Eventi per l'annuncio
+                utterance.onstart = () => {
+                    announcement.style.background = 'rgba(67, 97, 238, 0.9)';
+                };
+                
+                utterance.onend = () => {
+                    setTimeout(() => {
+                        announcement.style.display = 'none';
+                    }, 1000);
+                };
+                
+                utterance.onerror = (event) => {
+                    console.error('Errore nella sintesi vocale:', event);
+                    announcement.style.display = 'none';
+                };
+                
+                // Avvia l'annuncio
+                this.speechSynth.speak(utterance);
+                
+                // Nascondi l'annuncio visivo dopo 3 secondi (in caso di problemi con onend)
+                setTimeout(() => {
+                    announcement.style.display = 'none';
+                }, 3000);
+            }
+            
+            // Crea il tabellone organizzato per decine
+            createTableByDecades() {
+                const tableBody = document.getElementById('tableBody');
+                tableBody.innerHTML = '';
+                
+                // Crea 9 righe (decine: 1-10, 11-20, ..., 81-90)
+                for (let decade = 0; decade < 9; decade++) {
+                    const tr = document.createElement('tr');
+                    
+                    // Crea la cella header con il range della decina
+                    const th = document.createElement('td');
+                    th.className = 'decade-header';
+                    th.textContent = `${(decade * 10) + 1}-${(decade * 10) + 10}`;
+                    tr.appendChild(th);
+                    
+                    // Crea 10 celle per i numeri della decina
+                    for (let i = 0; i < 10; i++) {
+                        const number = (decade * 10) + i + 1;
+                        const td = document.createElement('td');
+                        td.id = `cell-${number}`;
+                        td.dataset.number = number;
+                        td.textContent = number;
+                        td.title = `Numero ${number} - ${numeriInParole[number]}`;
+                        
+                        td.addEventListener('click', () => {
+                            this.showNumberInfo(number);
+                        });
+                        
+                        tr.appendChild(td);
+                    }
+                    
+                    tableBody.appendChild(tr);
+                }
+            }
+            
+            // Estrae un numero casuale
+            extractNumber() {
+                if (this.availableNumbers.length === 0) {
+                    this.showTombolaComplete();
+                    return null;
+                }
+                
+                const randomIndex = Math.floor(Math.random() * this.availableNumbers.length);
+                const extractedNumber = this.availableNumbers.splice(randomIndex, 1)[0];
+                
+                this.extractedNumbers.push(extractedNumber);
+                this.lastExtracted = extractedNumber;
+                
+                this.updateBoard();
+                this.updateStats();
+                this.updateHistory();
+                this.playExtractionSound(extractedNumber);
+                
+                // Annuncia il numero vocalmente
+                this.announceNumber(extractedNumber);
+                
+                return extractedNumber;
+            }
+            
+            // Aggiorna il tabellone
+            updateBoard() {
+                // Rimuovi evidenziazione precedente
+                document.querySelectorAll('.last-extracted').forEach(el => {
+                    el.classList.remove('last-extracted');
+                });
+                
+                // Evidenzia numeri estratti
+                this.extractedNumbers.forEach(num => {
+                    const element = document.getElementById(`cell-${num}`);
+                    if (element) {
+                        element.classList.add('extracted');
+                    }
+                });
+                
+                // Evidenzia ultimo estratto
+                if (this.lastExtracted) {
+                    const lastElement = document.getElementById(`cell-${this.lastExtracted}`);
+                    if (lastElement) {
+                        lastElement.classList.add('last-extracted');
+                        lastElement.scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'center' 
+                        });
+                    }
+                }
+            }
+            
+            // Aggiorna le statistiche
+            updateStats() {
+                document.getElementById('lastNumber').textContent = this.lastExtracted || '-';
+            }
+            
+            // Aggiorna la cronologia
+            updateHistory() {
+                const historyList = document.getElementById('historyList');
+                historyList.innerHTML = '';
+                
+                const lastNumbers = [...this.extractedNumbers].reverse().slice(0, this.historyLimit);
+                
+                lastNumbers.forEach((num, index) => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = `history-number ${index === 0 ? 'last' : ''}`;
+                    historyItem.textContent = num;
+                    historyItem.title = `Estratto come ${this.extractedNumbers.length - this.extractedNumbers.indexOf(num)}° - ${numeriInParole[num]}`;
+                    historyItem.style.cssText = 'padding: 10px 18px; background: rgba(67, 97, 238, 0.3); border-radius: 50px; font-weight: 600; min-width: 55px; text-align: center; transition: all 0.3s ease;';
+                    historyItem.addEventListener('mouseenter', function() {
+                        this.style.transform = 'scale(1.1)';
+                        this.style.background = 'rgba(67, 97, 238, 0.5)';
+                    });
+                    historyItem.addEventListener('mouseleave', function() {
+                        this.style.transform = 'scale(1)';
+                        this.style.background = index === 0 ? 'rgba(248, 150, 30, 0.6)' : 'rgba(67, 97, 238, 0.3)';
+                    });
+                    
+                    if (index === 0) {
+                        historyItem.style.background = 'rgba(248, 150, 30, 0.6)';
+                        historyItem.style.transform = 'scale(1.1)';
+                    }
+                    
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // Mostra info numero
+            showNumberInfo(number) {
+                const isExtracted = this.extractedNumbers.includes(number);
+                const position = isExtracted ? this.extractedNumbers.indexOf(number) + 1 : null;
+                const message = isExtracted 
+                    ? `✅ Il numero ${number} (${numeriInParole[number]}) è stato estratto per ${position}°!`
+                    : `⏳ Il numero ${number} (${numeriInParole[number]}) non è ancora stato estratto`;
+                
+                alert(message);
+                
+                // Ripete l'annuncio vocale se cliccato
+                if (isExtracted && this.voiceEnabled) {
+                    this.announceNumber(number);
+                }
+            }
+            
+            // Tombola completata
+            showTombolaComplete() {
+                this.stopAutoMode();
+                
+                // Effetto festa
+                document.body.style.animation = 'celebrate 3s ease';
+                setTimeout(() => {
+                    document.body.style.animation = '';
+                }, 3000);
+                
+                // Annuncio vocale finale
+                if (this.voiceEnabled && this.speechSynth) {
+                    const utterance = new SpeechSynthesisUtterance("Tombola completata! Tutti i numeri sono stati estratti!");
+                    utterance.lang = 'it-IT';
+                    utterance.volume = this.volume;
+                    this.speechSynth.speak(utterance);
+                }
+                
+                alert('🎉🎊 TOMBOLA COMPLETATA! 🎊🎉\n\nTutti i 90 numeri sono stati estratti!\n\nClicca "Reset" per iniziare una nuova partita.');
+            }
+            
+            // Gestione modalità auto
+            startAutoMode(isFast = false) {
+                if (this.isAutoMode) return;
+                
+                this.isAutoMode = true;
+                this.isFastMode = isFast;
+                
+                const autoBtn = document.getElementById('autoBtn');
+                const fastBtn = document.getElementById('fastBtn');
+                
+                autoBtn.innerHTML = '<i class="fas fa-pause"></i> Ferma Auto';
+                autoBtn.classList.remove('btn-success');
+                autoBtn.classList.add('btn-danger');
+                
+                fastBtn.disabled = true;
+                
+                const intervalTime = isFast ? 1000 : 3000;
+                this.autoInterval = setInterval(() => {
+                    if (this.availableNumbers.length > 0) {
+                        this.extractNumber();
+                    } else {
+                        this.stopAutoMode();
+                    }
+                }, intervalTime);
+            }
+            
+            stopAutoMode() {
+                if (!this.isAutoMode) return;
+                
+                this.isAutoMode = false;
+                this.isFastMode = false;
+                
+                clearInterval(this.autoInterval);
+                
+                const autoBtn = document.getElementById('autoBtn');
+                const fastBtn = document.getElementById('fastBtn');
+                
+                autoBtn.innerHTML = '<i class="fas fa-play"></i> Auto (3s)';
+                autoBtn.classList.remove('btn-danger');
+                autoBtn.classList.add('btn-success');
+                
+                fastBtn.disabled = false;
+            }
+            
+            toggleAutoMode(isFast = false) {
+                if (this.isAutoMode) {
+                    this.stopAutoMode();
+                } else {
+                    this.startAutoMode(isFast);
+                }
+            }
+            
+            // Reset partita
+            resetGame() {
+                if (this.extractedNumbers.length > 0 && 
+                    !confirm('Sei sicuro di voler resettare la partita?\nTutti i numeri estratti andranno persi.')) {
+                    return;
+                }
+                
+                this.stopAutoMode();
+                
+                this.availableNumbers = [...this.allNumbers];
+                this.extractedNumbers = [];
+                this.lastExtracted = null;
+                
+                // Reset tabellone
+                document.querySelectorAll('.decade-table td:not(.decade-header)').forEach(td => {
+                    td.classList.remove('extracted', 'last-extracted');
+                });
+                
+                this.updateStats();
+                this.updateHistory();
+                
+                // Ferma eventuali annunci vocali
+                if (this.speechSynth) {
+                    this.speechSynth.cancel();
+                }
+                
+                // Nascondi annuncio visivo
+                document.getElementById('voiceAnnouncement').style.display = 'none';
+            }
+            
+            // Suono estrazione
+            playExtractionSound(number) {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    const baseFreq = 300 + (number % 10) * 30;
+                    oscillator.frequency.setValueAtTime(baseFreq, audioContext.currentTime);
+                    oscillator.type = 'triangle';
+                    
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                } catch (error) {
+                    // Audio non supportato
+                }
+            }
+            
+            // Event listeners
+            setupEventListeners() {
+                document.getElementById('extractBtn').addEventListener('click', () => {
+                    this.extractNumber();
+                });
+                
+                document.getElementById('autoBtn').addEventListener('click', () => {
+                    this.toggleAutoMode(false);
+                });
+                
+                document.getElementById('fastBtn').addEventListener('click', () => {
+                    this.toggleAutoMode(true);
+                });
+                
+                document.getElementById('resetBtn').addEventListener('click', () => {
+                    this.resetGame();
+                });
+                
+                // Controllo voce
+                document.getElementById('voiceToggle').addEventListener('change', (e) => {
+                    this.voiceEnabled = e.target.checked;
+                    if (!this.voiceEnabled && this.speechSynth) {
+                        this.speechSynth.cancel();
+                    }
+                });
+                
+                // Controllo volume
+                document.getElementById('volumeControl').addEventListener('input', (e) => {
+                    this.volume = parseFloat(e.target.value);
+                });
+                
+                this.setupKeyboardShortcuts();
+            }
+            
+            // Scorciatoie tastiera
+            setupKeyboardShortcuts() {
+                document.addEventListener('keydown', (event) => {
+                    if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
+                        return;
+                    }
+                    
+                    switch(event.key.toLowerCase()) {
+                        case ' ':
+                        case 'spacebar':
+                            event.preventDefault();
+                            if (!this.isAutoMode) {
+                                this.extractNumber();
+                            }
+                            break;
+                            
+                        case 'a':
+                            if (event.ctrlKey || event.metaKey) {
+                                event.preventDefault();
+                                this.toggleAutoMode(false);
+                            }
+                            break;
+                            
+                        case 'r':
+                            if (event.ctrlKey || event.metaKey) {
+                                event.preventDefault();
+                                this.resetGame();
+                            }
+                            break;
+                            
+                        case 'escape':
+                            if (this.isAutoMode) {
+                                this.stopAutoMode();
+                            }
+                            break;
+                            
+                        case 'v':
+                            if (event.ctrlKey || event.metaKey) {
+                                event.preventDefault();
+                                const voiceToggle = document.getElementById('voiceToggle');
+                                voiceToggle.checked = !voiceToggle.checked;
+                                voiceToggle.dispatchEvent(new Event('change'));
+                            }
+                            break;
+                    }
+                });
+            }
+        }
+
+        // Aggiungi animazione celebrazione
+        const celebrationStyle = document.createElement('style');
+        celebrationStyle.textContent = `
+            @keyframes celebrate {
+                0% { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+                25% { background: linear-gradient(135deg, #16213e 0%, #0f3460 100%); }
+                50% { background: linear-gradient(135deg, #0f3460 0%, #533483 100%); }
+                75% { background: linear-gradient(135deg, #533483 0%, #1a1a2e 100%); }
+                100% { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+            }
+        `;
+        document.head.appendChild(celebrationStyle);
+
+        // Inizializza il gioco
+        document.addEventListener('DOMContentLoaded', () => {
+            window.tombolaGame = new TombolaGame();
+            
+            console.log('🎲 Tombola con Annuncio Vocale Caricata!');
+            console.log('Tabellone: 9 righe × 10 colonne (1-10, 11-20, ..., 81-90)');
+            console.log('Scorciatoie:');
+            console.log('- Spazio = Estrai');
+            console.log('- Ctrl+A = Auto');
+            console.log('- Ctrl+R = Reset');
+            console.log('- Ctrl+V = Toggle Voce');
+            console.log('- ESC = Ferma Auto');
+            
+            // Messaggio iniziale di benvenuto (solo se la voce è attiva)
+            setTimeout(() => {
+                const voiceToggle = document.getElementById('voiceToggle');
+                if (voiceToggle.checked && window.tombolaGame.speechSynth) {
+                    const welcomeMsg = new SpeechSynthesisUtterance("Benvenuti alla Tombola! Pronti per estrarre i numeri!");
+                    welcomeMsg.lang = 'it-IT';
+                    welcomeMsg.volume = window.tombolaGame.volume;
+                    window.tombolaGame.speechSynth.speak(welcomeMsg);
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
