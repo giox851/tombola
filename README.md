@@ -1,3 +1,3 @@
-# tombola
+# La Tombola di Uberto
 
-[Edit in StackBlitz next generation editor ⚡️](https://stackblitz.com/~/github.com/giox851/tombola)
+Tabellone della tombola 1-90 dedicato a Uberto, detto Straffone.

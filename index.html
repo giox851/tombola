@@ -1,1283 +1,385 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tombola Giox & Family</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #4361ee;
-            --primary-dark: #3a56d4;
-            --secondary: #4cc9f0;
-            --success: #2ecc71;
-            --warning: #f8961e;
-            --danger: #f72585;
-            --dark: #1a1a2e;
-            --darker: #0f172a;
-            --light: #f8fafc;
-            --gray: #64748b;
-            
-            --shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-            --radius: 16px;
-            --transition: all 0.3s ease;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
-            color: var(--light);
-            min-height: 100vh;
-            padding: 20px;
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        /* Header */
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: var(--radius);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 10px;
-        }
-
-        .logo i {
-            font-size: 3rem;
-            color: var(--secondary);
-        }
-
-        .logo h1 {
-            font-size: 2.8rem;
-            background: linear-gradient(90deg, var(--secondary), var(--primary));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
-        .subtitle {
-            color: var(--gray);
-            font-size: 1.1rem;
-        }
-
-        /* Pannello controllo */
-        .control-panel {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: var(--radius);
-            padding: 25px;
-            margin-bottom: 30px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .stats {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .stat-item {
-            margin-bottom: 15px;
-        }
-
-        .stat-label {
-            color: var(--gray);
-            font-size: 0.9rem;
-            margin-bottom: 5px;
-        }
-
-        .stat-value {
-            font-size: 2.2rem;
-            font-weight: 700;
-        }
-
-        #lastNumber {
-            color: var(--warning);
-            font-size: 3rem;
-        }
-
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .btn {
-            padding: 15px 25px;
-            border: none;
-            border-radius: 10px;
-            font-family: 'Poppins', sans-serif;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 180px;
-            justify-content: center;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, var(--danger), #e91e63);
-            color: white;
-        }
-
-        .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow);
-        }
-
-        /* Controllo voce */
-        .voice-control {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 15px;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .voice-control label {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            flex: 1;
-        }
-
-        .voice-control input[type="checkbox"] {
-            width: 24px;
-            height: 24px;
-            cursor: pointer;
-        }
-
-        .volume-control {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-left: 20px;
-        }
-
-        .volume-control input[type="range"] {
-            width: 100px;
-            cursor: pointer;
-        }
-
-        /* TABELLONE A 6 QUADRANTI */
-        .tombola-board {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: var(--radius);
-            padding: 25px;
-            margin-bottom: 30px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .board-title {
-            text-align: center;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            font-size: 1.5rem;
-        }
-
-        /* Griglia 3x2 dei quadranti */
-        .quadrants-container {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            gap: 25px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .quadrant {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            padding: 20px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            transition: var(--transition);
-        }
-
-        .quadrant:hover {
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-
-        .quadrant-header {
-            text-align: center;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--secondary);
-            font-weight: 600;
-            font-size: 1.2rem;
-        }
-
-        /* Tabella 3 righe x 5 colonne dentro ogni quadrante */
-        .quadrant-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 8px;
-            margin: 0 auto;
-        }
-
-        .quadrant-table tr {
-            height: 60px;
-        }
-
-        .quadrant-table td {
-            width: 20%;
-            text-align: center;
-            vertical-align: middle;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 1.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            border: 2px solid transparent;
-            min-width: 50px;
-        }
-
-        .quadrant-table td:hover:not(.extracted):not(.last-extracted) {
-            background: rgba(67, 97, 238, 0.3);
-            transform: scale(1.05);
-        }
-
-        /* Numeri estratti */
-        .quadrant-table td.extracted {
-            background: linear-gradient(135deg, var(--success), #27ae60);
-            color: white;
-            border-color: rgba(46, 204, 113, 0.5);
-        }
-
-        .quadrant-table td.last-extracted {
-            background: linear-gradient(135deg, var(--warning), #f3741f);
-            color: white;
-            border-color: rgba(248, 150, 30, 0.5);
-            animation: pulse 1.5s infinite;
-            transform: scale(1.05);
-            z-index: 10;
-        }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(248, 150, 30, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(248, 150, 30, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(248, 150, 30, 0); }
-        }
-
-        /* Tooltip Smorfia */
-        .smorfia-tooltip {
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.9);
-            color: white;
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            white-space: nowrap;
-            display: none;
-            z-index: 100;
-            border: 1px solid var(--warning);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        }
-
-        .quadrant-table td:hover .smorfia-tooltip {
-            display: block;
-        }
-
-        /* Legenda */
-        .legend {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 25px;
-            flex-wrap: wrap;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--gray);
-        }
-
-        .legend-color {
-            width: 20px;
-            height: 20px;
-            border-radius: 4px;
-        }
-
-        .normal-color { background: rgba(255, 255, 255, 0.1); }
-        .extracted-color { background: var(--success); }
-        .last-color { background: var(--warning); }
-
-        /* Annuncio vocale con Smorfia */
-        .voice-announcement {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: linear-gradient(135deg, #e91e63, #9c27b0);
-            color: white;
-            padding: 15px 25px;
-            border-radius: var(--radius);
-            font-weight: 600;
-            display: none;
-            flex-direction: column;
-            gap: 10px;
-            z-index: 1000;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            animation: slideIn 0.5s ease;
-            max-width: 350px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        .voice-announcement i {
-            font-size: 1.5rem;
-            animation: pulse2 1.5s infinite;
-        }
-
-        @keyframes pulse2 {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.2); }
-            100% { transform: scale(1); }
-        }
-
-        .announcement-number {
-            font-size: 2.2rem;
-            font-weight: 700;
-            text-align: center;
-            color: var(--warning);
-        }
-
-        .announcement-smorfia {
-            font-size: 1.1rem;
-            text-align: center;
-            font-style: italic;
-            color: var(--light);
-            padding: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            border-left: 3px solid var(--warning);
-        }
-
-        /* Cronologia */
-        .history-panel {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: var(--radius);
-            padding: 25px;
-            margin-bottom: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .history-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            font-size: 1.3rem;
-        }
-
-        .history-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            min-height: 80px;
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 10px;
-        }
-
-        .history-number {
-            padding: 10px 18px;
-            background: rgba(67, 97, 238, 0.3);
-            border-radius: 50px;
-            font-weight: 600;
-            min-width: 55px;
-            text-align: center;
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .history-number:hover {
-            background: rgba(67, 97, 238, 0.5);
-            transform: scale(1.1);
-        }
-
-        .history-number:hover::after {
-            content: attr(data-smorfia);
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.9);
-            color: white;
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            white-space: nowrap;
-            z-index: 100;
-            border: 1px solid var(--warning);
-        }
-
-        .history-number.last {
-            background: rgba(248, 150, 30, 0.6);
-            transform: scale(1.1);
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 20px;
-            color: var(--gray);
-            font-size: 0.9rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            margin-top: 30px;
-        }
-
-        .shortcuts {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-
-        kbd {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-family: monospace;
-        }
-
-        /* Responsive */
-        @media (max-width: 1200px) {
-            .quadrants-container {
-                gap: 20px;
-                max-width: 1000px;
-            }
-            
-            .quadrant-table td {
-                font-size: 1.3rem;
-                height: 55px;
-            }
-        }
-
-        @media (max-width: 900px) {
-            .quadrants-container {
-                grid-template-columns: 1fr;
-                grid-template-rows: repeat(6, auto);
-                gap: 15px;
-                max-width: 600px;
-            }
-            
-            .quadrant-table td {
-                font-size: 1.3rem;
-                height: 50px;
-            }
-            
-            .logo h1 {
-                font-size: 2rem;
-            }
-            
-            .voice-announcement {
-                top: auto;
-                bottom: 20px;
-                right: 50%;
-                transform: translateX(50%);
-                width: 90%;
-                max-width: 400px;
-                text-align: center;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .control-panel {
-                grid-template-columns: 1fr;
-            }
-            
-            .controls {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .btn {
-                width: 100%;
-                max-width: 300px;
-            }
-            
-            .quadrant-table td {
-                font-size: 1.2rem;
-                height: 45px;
-            }
-            
-            .voice-control {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .volume-control {
-                margin-left: 0;
-                margin-top: 10px;
-                width: 100%;
-            }
-            
-            .volume-control input[type="range"] {
-                width: 100%;
-            }
-            
-            .announcement-number {
-                font-size: 1.8rem;
-            }
-            
-            .announcement-smorfia {
-                font-size: 1rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .quadrant {
-                padding: 10px;
-            }
-            
-            .quadrant-table td {
-                font-size: 1rem;
-                height: 40px;
-            }
-            
-            .quadrant-table {
-                border-spacing: 5px;
-            }
-            
-            .voice-announcement {
-                font-size: 0.9rem;
-                padding: 12px 20px;
-            }
-            
-            .history-number {
-                padding: 8px 15px;
-                min-width: 45px;
-            }
-            
-            .announcement-number {
-                font-size: 1.6rem;
-            }
-            
-            .announcement-smorfia {
-                font-size: 0.9rem;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Tombola di Uberto</title>
+<meta name="claude:search" content="Tabellone della tombola di Natale da 1 a 90 a tema goliardico. Si clicca Estrai: compare una foto buffa di attesa, poi il numero gigante con il significato della smorfia napoletana, letto ad alta voce in italiano, e infine il tabellone con i numeri usciti. Colori rosso, verde e oro natalizi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f3d2a;--bg2:#0a2c1e;--red:#d0142c;--gold:#ffc83d;--ink:#fff8ea;--muted:#b9d6c4;--cell:#14533a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+body{overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.big{font-family:"Luckiest Guy",Impact,sans-serif;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-    <!-- Annuncio vocale con Smorfia -->
-    <div class="voice-announcement" id="voiceAnnouncement">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
-            <i class="fas fa-volume-up"></i>
-            <span id="announcementText">Annuncio numero...</span>
-        </div>
-        <div class="announcement-number" id="announcementNumber">-</div>
-        <div class="announcement-smorfia" id="announcementSmorfia">Smorfia Napoletana</div>
+
+<style>
+header{background:var(--red);padding:14px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 6px 0 var(--bg2)}
+header img{width:84px;height:84px;object-fit:cover;object-position:50% 70%;border-radius:50%;border:4px solid var(--gold);animation:wob 3s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+header h1{margin:0;font-size:clamp(30px,5vw,52px);line-height:1.05;font-weight:400}
+header p{margin:2px 0 0;font-weight:800;color:#ffe3e6}
+.tit{flex:1 1 260px}
+.ctr{text-align:center;background:var(--bg2);border-radius:16px;padding:6px 16px}
+.ctr b{display:block;font-size:34px;line-height:1.1;color:var(--gold);font-weight:400}
+.ctr span{font-size:13px;color:var(--muted)}
+</style>
+
+<div id="stage">
+<header>
+  <img src="img/testa.jpg" alt="Uberto col cappello di Natale">
+  <div class="tit">
+    <h1 class="big">La Tombola di Uberto</h1>
+    <p>detto Straffone · edizione Natale 2026</p>
+  </div>
+  <div class="ctr"><b class="big" id="count">0</b><span>estratti su 90</span></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 4px repeat(5,minmax(0,1fr));gap:6px;align-content:start;background:var(--bg2);padding:12px;border-radius:20px}
+.cell{aspect-ratio:1/1;display:grid;place-items:center;background:var(--cell);border-radius:10px;font-size:clamp(16px,4vw,34px);color:#6f9c84;transition:transform .3s,background .3s}
+.cell.r3{margin-bottom:10px}
+.cell.on{background:var(--red);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.cell.last{background:var(--gold);color:#5a0b14;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+aside{display:flex;flex-direction:column;gap:16px}
+#go{background:var(--gold);color:#5a0b14;font-size:38px;padding:18px;box-shadow:0 8px 0 #b8860b;transition:transform .1s}
+#go:active{transform:translateY(6px);box-shadow:0 2px 0 #b8860b}
+#go:disabled{opacity:.5;cursor:wait}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:-8px 0 0}
+.panel{background:var(--bg2);border-radius:18px;padding:14px 16px}
+.panel h2{margin:0 0 8px;font-size:17px}
+#lastbig{font-size:84px;line-height:1;color:var(--gold);font-weight:400}
+#lastsm{color:var(--muted);font-weight:800;min-height:24px}
+#recent{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
+#recent span{background:var(--red);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:20px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:var(--cell);color:var(--ink);flex:1 1 auto}
+#ask{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+#ask.show{display:flex}
+#ask button{background:var(--red);color:#fff}
+#ask button+button{background:var(--cell)}
+</style>
+<main>
+  <section class="board big" id="board" aria-label="Tabellone dei numeri da 1 a 90"></section>
+  <aside>
+    <button id="go" class="big">Estrai!</button>
+    <p class="hint">oppure premi la barra spaziatrice</p>
+    <div class="panel">
+      <h2>Ultimo numero</h2>
+      <div id="lastbig" class="big">–</div>
+      <div id="lastsm">Uberto non ha ancora pescato niente</div>
     </div>
-
-    <div class="container">
-        <header>
-            <div class="logo">
-                <i class="fas fa-dice"></i>
-                <h1>TOMBOLA GIOX & FAMILY</h1>
-            </div>
-            <p class="subtitle">W il mandingo di Tivoli</p>
-        </header>
-
-        <!-- Pannello di controllo -->
-        <div class="control-panel">
-            <div class="stats">
-                <div class="stat-item">
-                    <div class="stat-label">Ultimo estratto:</div>
-                    <div class="stat-value" id="lastNumber">-</div>
-                </div>
-                
-                <!-- Controllo voce -->
-                <div class="voice-control">
-                    <label for="voiceToggle">
-                        <input type="checkbox" id="voiceToggle" checked>
-                        <span>Annuncio vocale</span>
-                        <i class="fas fa-female" style="color: #f72585;"></i>
-                    </label>
-                    
-                    <div class="volume-control">
-                        <i class="fas fa-volume-down"></i>
-                        <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="0.7">
-                        <i class="fas fa-volume-up"></i>
-                    </div>
-                </div>
-           </div>
-            
-            <div class="controls">
-                <button class="btn btn-primary" id="extractBtn">
-                    <i class="fas fa-dice"></i> Estrai Numero
-                </button>
-                <button class="btn btn-danger" id="resetBtn">
-                    <i class="fas fa-redo"></i> Reset Partita
-                </button>
-            </div>
-        </div>
-
-        <!-- TABELLONE A 6 QUADRANTI -->
-        <div class="tombola-board">
-            <div class="board-title">
-                <i class="fas fa-th-large"></i>
-                <span>TABELLONE DELLA TOMBOLA</span>
-            </div>
-            
-            <!-- Griglia 3x2 dei quadranti -->
-            <div class="quadrants-container" id="quadrantsContainer">
-                <!-- I 6 quadranti saranno generati via JavaScript -->
-            </div>
-            
-            <!-- Legenda -->
-            <div class="legend">
-                <div class="legend-item">
-                    <span class="legend-color normal-color"></span>
-                    <span>Da estrarre</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color extracted-color"></span>
-                    <span>Estratto</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color last-color"></span>
-                    <span>Ultimo estratto</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Cronologia -->
-        <div class="history-panel">
-            <div class="history-title">
-                <i class="fas fa-history"></i>
-                <span>Cronologia Estrazioni (ultimi 15)</span>
-            </div>
-            <div class="history-list" id="historyList">
-                <!-- Cronologia verrà popolata qui -->
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <footer>
-            <p>Tombola Online - Con annuncio vocale e Smorfia Napoletana</p>
-            <div class="shortcuts">
-                <span><kbd>Spazio</kbd> Estrai</span>
-                <span><kbd>R</kbd> Reset</span>
-                <span><kbd>Ctrl+V</kbd> Voce</span>
-            </div>
-            <p style="margin-top: 15px; font-size: 0.8rem;">
-                Compatibile con tutti i dispositivi - Salva questa pagina nei preferiti
-            </p>
-        </footer>
+    <div class="panel">
+      <h2>Ultimi usciti</h2>
+      <div id="recent" class="big"></div>
     </div>
+    <div class="tools">
+      <button id="voice" aria-pressed="true">Voce: sì</button>
+      <button id="undo">Annulla ultimo</button>
+      <button id="full">Schermo intero</button>
+      <button id="reset">Nuova partita</button>
+    </div>
+    <div id="ask"><span>Si ricomincia da capo?</span><button id="yes">Sì, azzera</button><button id="no">No</button></div>
+  </aside>
+</main>
+</div>
 
-    <script>
-        // Nomi dei numeri in italiano per l'annuncio vocale
-        const numeriInParole = {
-            1: "uno", 2: "due", 3: "tre", 4: "quattro", 5: "cinque",
-            6: "sei", 7: "sette", 8: "otto", 9: "nove", 10: "dieci",
-            11: "undici", 12: "dodici", 13: "tredici", 14: "quattordici", 15: "quindici",
-            16: "sedici", 17: "diciassette", 18: "diciotto", 19: "diciannove", 20: "venti",
-            21: "ventuno", 22: "ventidue", 23: "ventitré", 24: "ventiquattro", 25: "venticinque",
-            26: "ventisei", 27: "ventisette", 28: "ventotto", 29: "ventinove", 30: "trenta",
-            31: "trentuno", 32: "trentadue", 33: "trentatré", 34: "trentaquattro", 35: "trentacinque",
-            36: "trentasei", 37: "trentasette", 38: "trentotto", 39: "trentanove", 40: "quaranta",
-            41: "quarantuno", 42: "quarantadue", 43: "quarantatré", 44: "quarantaquattro", 45: "quarantacinque",
-            46: "quarantasei", 47: "quarantasette", 48: "quarantotto", 49: "quarantanove", 50: "cinquanta",
-            51: "cinquantuno", 52: "cinquantadue", 53: "cinquantatré", 54: "cinquantaquattro", 55: "cinquantacinque",
-            56: "cinquantasei", 57: "cinquantasette", 58: "cinquantotto", 59: "cinquantanove", 60: "sessanta",
-            61: "sessantuno", 62: "sessantadue", 63: "sessantatré", 64: "sessantaquattro", 65: "sessantacinque",
-            66: "sessantasei", 67: "sessantasette", 68: "sessantotto", 69: "sessantanove", 70: "settanta",
-            71: "settantuno", 72: "settantadue", 73: "settantatré", 74: "settantaquattro", 75: "settantacinque",
-            76: "settantasei", 77: "settantasette", 78: "settantotto", 79: "settantanove", 80: "ottanta",
-            81: "ottantuno", 82: "ottantadue", 83: "ottantatré", 84: "ottantaquattro", 85: "ottantacinque",
-            86: "ottantasei", 87: "ottantasette", 88: "ottantotto", 89: "ottantanove", 90: "novanta"
-        };
+<style>
+/* MODALITÀ TV: schermo in orizzontale → tabellone disegnato a 1600×900 e rimpicciolito per stare tutto nello spazio disponibile */
+body.tv{overflow:hidden;min-height:0;position:relative}
+body.tv #stage{position:absolute;left:50%;top:var(--top,0px);width:1600px;height:900px;transform:translateX(-50%) scale(var(--k,1));transform-origin:top center;background:var(--bg);overflow:hidden}
+body.tv header{height:120px;flex-wrap:nowrap;padding:14px 28px}
+body.tv header h1{font-size:60px}
+body.tv header p{font-size:19px}
+body.tv .ctr b{font-size:44px}
+body.tv .ctr span{font-size:16px}
+body.tv main{max-width:none;height:780px;padding:20px 28px;grid-template-columns:minmax(0,1fr) 360px;gap:28px}
+body.tv .board{gap:7px;padding:14px}
+body.tv .cell{aspect-ratio:auto;height:71px;font-size:44px;border-radius:12px}
+body.tv .cell.r3{margin-bottom:10px}
+body.tv aside{gap:18px}
+body.tv #go{font-size:52px;padding:22px}
+body.tv .hint{font-size:15px}
+body.tv .panel h2{font-size:20px}
+body.tv #lastbig{font-size:110px}
+body.tv #lastsm{font-size:19px}
+body.tv #recent span{width:58px;height:58px;font-size:26px}
+body.tv .tools button{font-size:18px;min-height:52px}
+</style>
 
-        // Smorfia Napoletana - Valori tradizionali
-        const smorfiaNapoletana = {
-            1: "L'Italia", 2: "'A piccerella", 3: "'A jatta", 4: "'O puorco", 5: "'A mana",
-            6: "Chella che guarda 'nterra", 7: "'O vase", 8: "'A maronna", 9: "'A figliata",
-            10: "'E fasule", 11: "'E suricille", 12: "'O surdato", 13: "Sant'Antonio",
-            14: "'O mbriaco", 15: "'O guaglione", 16: "'O culo", 17: "'A disgrazia",
-            18: "'O sanghe", 19: "'A resata", 20: "'A festa", 21: "'A femmena annura",
-            22: "'O pazzo", 23: "'O scemo", 24: "'E gguardie", 25: "Natale",
-            26: "'Nzinella", 27: "'O cantero", 28: "'E zzizze", 29: "'O pate d'e ccriature",
-            30: "'E ppalle d'o tenente", 31: "'O padrone 'e casa", 32: "'O capitone",
-            33: "L'anne 'e Cristo", 34: "'A capa", 35: "L'aucielluzzo", 36: "'E castagnelle",
-            37: "'O monaco", 38: "'E mmazzate", 39: "'A funa 'nganna", 40: "'A paposcia",
-            41: "'O curtiello", 42: "'O ccafè", 43: "'A femmena 'ncopp' 'o balcone",
-            44: "'E ccancelle", 45: "'O vino buono", 46: "'E denare", 47: "'O muorto",
-            48: "'O muorto che parla", 49: "'O piezzo 'e carne", 50: "'O ppane",
-            51: "'O ciardino", 52: "'A mamma", 53: "'O viecchio", 54: "'O cappiello",
-            55: "'A museca", 56: "'A caruta", 57: "'O scartellato", 58: "'O paccotto",
-            59: "'E pile", 60: "'O lament", 61: "'O cacciatore", 62: "'O muorto acciso",
-            63: "'A sposa", 64: "'A sciammeria", 65: "'O chianto", 66: "'E ddoie zetelle",
-            67: "'O totano int'a chitarra", 68: "'A zuppa cotta", 69: "Sottosopra",
-            70: "'O palazzo", 71: "L'ommo 'e merda", 72: "'A meraviglia", 73: "'O spitale",
-            74: "'A rotta", 75: "Pulcinella", 76: "'A funtana", 77: "'E riavulille",
-            78: "'A bella figliola", 79: "'O mariuolo", 80: "'A vocca", 81: "'E sciure",
-            82: "'A tavula 'mbandita", 83: "'O maletiempo", 84: "'A chiesa", 85: "L'aneme 'o priatorio",
-            86: "'A puteca", 87: "'E perucchie", 88: "'E casecavalle", 89: "'A vecchia",
-            90: "'A paura"
-        };
+<style>
+.ov{position:fixed;inset:0;z-index:10;display:none;overflow:hidden}
+/* attesa: foto sopra, scritta in una fascia sotto che non copre la foto */
+#wait{background:#000;flex-direction:column}
+#wait.show{display:flex}
+#wait .blur{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.4);transform:scale(1.2)}
+.ph{position:relative;flex:1 1 auto;overflow:hidden;z-index:1;margin-top:10px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:kb var(--d,3.6s) ease-in forwards}
+@keyframes kb{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.05) rotate(-2deg)}70%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1.16) rotate(-1deg)}}
+.cap{position:relative;z-index:1;flex:none;margin:1.5vh auto 2vh;transform:rotate(-1deg);background:var(--red);color:#fff;padding:.4em 1em;border-radius:16px;font-size:clamp(18px,min(4vw,6.5vh),52px);text-align:center;width:min(94vw,1300px);line-height:1.12;border:4px solid var(--gold)}
+.bar{position:absolute;left:0;top:0;height:10px;background:var(--gold);width:0;z-index:2}
+#wait.show .bar{animation:bar var(--d,3.6s) linear forwards}
+@keyframes bar{to{width:100%}}
+/* numero estratto */
+#num{background:radial-gradient(circle at 50% 40%,#e3243b,#7d0614);text-align:center;cursor:pointer;flex-direction:column;justify-content:center;align-items:center}
+#num.show{display:flex}
+#num .n{font-size:min(50vh,60vw);line-height:.9;color:var(--gold);text-shadow:0 .04em 0 #5a0b14,0 .08em 0 rgba(0,0,0,.3);animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.1) rotate(-30deg)}100%{transform:scale(1)}}
+#num .w{font-size:min(4vw,7vh);line-height:1.1;margin-top:1vh}
+#num .s{font-size:min(6vw,10vh);line-height:1.05;margin-top:1vh;padding:0 16px}
+#num .i{font-size:min(2.8vw,5vh);font-weight:800;color:#ffe3e6;line-height:1.2}
+#num .j{font-size:min(2.4vw,4.4vh);font-weight:800;color:var(--gold);margin-top:.5vh;line-height:1.2}
+#num img{position:absolute;width:min(14vw,22vh);border-radius:50%;aspect-ratio:1;object-fit:cover;object-position:50% 72%;border:5px solid var(--gold);animation:spin 2.4s linear infinite}
+#num .h1{left:3vw;top:4vh}
+#num .h2{right:3vw;top:4vh;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div class="ov" id="wait">
+  <img class="blur" id="wb" alt="">
+  <div class="bar"></div>
+  <div class="ph"><img id="wi" alt="Uberto"></div>
+  <div class="cap big" id="wc"></div>
+</div>
+<style>
+#start{background:var(--red);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3vh;padding:20px}
+#start.show{display:flex}
+#start img{width:min(30vh,40vw);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 70%;border:6px solid var(--gold);animation:wob 3s ease-in-out infinite}
+#start h2{margin:0;font-size:min(9vh,7vw);line-height:1.05;font-weight:400}
+#start p{margin:0;font-size:min(4.5vh,3.4vw);font-weight:800;background:var(--gold);color:#5a0b14;padding:.3em 1em;border-radius:14px}
+</style>
+<div class="ov" id="start"><img src="img/testa.jpg" alt=""><h2 class="big">La Tombola di Uberto</h2><p>Tocca qui per iniziare a schermo intero</p></div>
+<div class="ov" id="num" title="Clicca per tornare al tabellone">
+  <img class="h1" src="img/testa.jpg" alt=""><img class="h2" src="img/testa.jpg" alt="">
+  <div class="n big" id="nn"></div>
+  <div class="w big" id="nw"></div>
+  <div class="s big" id="ns"></div>
+  <div class="i" id="ni"></div>
+  <div class="j" id="nj"></div>
+</div>
 
-        // Mappatura dei numeri per i quadranti 3x5 con LOGICA SEQUENZIALE
-        const quadrantMapping = [
-            // QUADRANTE 1 (numeri 1-25 in gruppi di 5)
-            [
-                [1, 2, 3, 4, 5],
-                [11, 12, 13, 14, 15],
-                [21, 22, 23, 24, 25]
-            ],
-            // QUADRANTE 2 (numeri 6-30 in gruppi di 5)
-            [
-                [6, 7, 8, 9, 10],
-                [16, 17, 18, 19, 20],
-                [26, 27, 28, 29, 30]
-            ],
-            // QUADRANTE 3 (numeri 31-55 in gruppi di 5)
-            [
-                [31, 32, 33, 34, 35],
-                [41, 42, 43, 44, 45],
-                [51, 52, 53, 54, 55]
-            ],
-            // QUADRANTE 4 (numeri 36-60 in gruppi di 5)
-            [
-                [36, 37, 38, 39, 40],
-                [46, 47, 48, 49, 50],
-                [56, 57, 58, 59, 60]
-            ],
-            // QUADRANTE 5 (numeri 61-85 in gruppi di 5)
-            [
-                [61, 62, 63, 64, 65],
-                [71, 72, 73, 74, 75],
-                [81, 82, 83, 84, 85]
-            ],
-            // QUADRANTE 6 (numeri 66-90 in gruppi di 5)
-            [
-                [66, 67, 68, 69, 70],
-                [76, 77, 78, 79, 80],
-                [86, 87, 88, 89, 90]
-            ]
-        ];
+<script>
+{
+const WAIT_MS=3600, SHOW_MS=6500;
 
-        class TombolaGame {
-            constructor() {
-                this.allNumbers = Array.from({ length: 90 }, (_, i) => i + 1);
-                this.availableNumbers = [...this.allNumbers];
-                this.extractedNumbers = [];
-                this.lastExtracted = null;
-                this.voiceEnabled = true;
-                this.volume = 0.7;
-                this.speechSynth = null;
-                this.historyLimit = 15;
-                
-                this.init();
-            }
-            
-            init() {
-                this.initSpeechSynthesis();
-                this.createQuadrants();
-                this.setupEventListeners();
-                this.updateStats();
-            }
-            
-            // Inizializza la sintesi vocale
-            initSpeechSynthesis() {
-                if ('speechSynthesis' in window) {
-                    this.speechSynth = window.speechSynthesis;
-                    
-                    // Carica le voci disponibili
-                    setTimeout(() => {
-                        const voices = this.speechSynth.getVoices();
-                        console.log('Voci disponibili:', voices.map(v => v.name));
-                    }, 1000);
-                } else {
-                    console.warn('La sintesi vocale non è supportata dal browser');
-                    this.voiceEnabled = false;
-                    document.getElementById('voiceToggle').disabled = true;
-                }
-            }
-            
-            // Annuncia il numero vocalmente con la Smorfia
-            announceNumber(number) {
-                if (!this.voiceEnabled || !this.speechSynth) return;
-                
-                // Controlla se la casella è attiva
-                if (!document.getElementById('voiceToggle').checked) return;
-                
-                // Ferma eventuali annunci in corso
-                this.speechSynth.cancel();
-                
-                const numeroInParole = numeriInParole[number];
-                const smorfia = smorfiaNapoletana[number];
-                
-                // Testo completo per l'annuncio vocale
-                const textToSpeak = `Numero ${numeroInParole} - ${smorfia}`;
-                
-                // Mostra annuncio visivo completo
-                const announcement = document.getElementById('voiceAnnouncement');
-                const announcementText = document.getElementById('announcementText');
-                const announcementNumber = document.getElementById('announcementNumber');
-                const announcementSmorfia = document.getElementById('announcementSmorfia');
-                
-                announcementText.textContent = `Numero estratto:`;
-                announcementNumber.textContent = number;
-                announcementSmorfia.textContent = smorfia;
-                announcement.style.display = 'flex';
-                
-                // Crea l'annuncio vocale
-                const utterance = new SpeechSynthesisUtterance(textToSpeak);
-                utterance.lang = 'it-IT';
-                utterance.rate = 0.85; // Velocità ridotta per chiarezza
-                utterance.pitch = 1.2; // Tono più alto (voce femminile)
-                utterance.volume = this.volume;
-                
-                // Prova a selezionare una voce femminile
-                const voices = this.speechSynth.getVoices();
-                const femaleVoice = voices.find(voice => 
-                    voice.lang === 'it-IT' && 
-                    (voice.name.toLowerCase().includes('female') || 
-                     voice.name.toLowerCase().includes('femm') ||
-                     voice.name.toLowerCase().includes('zira') ||
-                     voice.name.toLowerCase().includes('elisa'))
-                );
-                
-                if (femaleVoice) {
-                    utterance.voice = femaleVoice;
-                }
-                
-                // Eventi per l'annuncio
-                utterance.onstart = () => {
-                    announcement.style.background = 'linear-gradient(135deg, #e91e63, #9c27b0)';
-                };
-                
-                utterance.onend = () => {
-                    setTimeout(() => {
-                        announcement.style.display = 'none';
-                    }, 2000);
-                };
-                
-                utterance.onerror = (event) => {
-                    console.error('Errore nella sintesi vocale:', event);
-                    announcement.style.display = 'none';
-                };
-                
-                // Avvia l'annuncio
-                this.speechSynth.speak(utterance);
-                
-                // Nascondi l'annuncio visivo dopo 5 secondi
-                setTimeout(() => {
-                    announcement.style.display = 'none';
-                }, 5000);
-            }
-            
-            // Crea i 6 quadranti con tooltip Smorfia
-            createQuadrants() {
-                const container = document.getElementById('quadrantsContainer');
-                container.innerHTML = '';
-                
-                for (let quadrantIndex = 0; quadrantIndex < 6; quadrantIndex++) {
-                    const quadrant = document.createElement('div');
-                    quadrant.className = 'quadrant';
-                    quadrant.id = `quadrant-${quadrantIndex + 1}`;
-                    
-                    // Titolo del quadrante
-                    const numbers = quadrantMapping[quadrantIndex].flat();
-                    const minNum = Math.min(...numbers);
-                    const maxNum = Math.max(...numbers);
-                    quadrant.innerHTML = `
-                        <div class="quadrant-header">QUADRANTE ${quadrantIndex + 1} (${minNum}-${maxNum})</div>
-                        <table class="quadrant-table" id="table-${quadrantIndex}">
-                            <tbody id="tbody-${quadrantIndex}"></tbody>
-                        </table>
-                    `;
-                    
-                    container.appendChild(quadrant);
-                    this.createQuadrantTable(quadrantIndex);
-                }
-            }
-            
-            // Crea la tabella 3x5 per ogni quadrante con tooltip Smorfia
-            createQuadrantTable(quadrantIndex) {
-                const tbody = document.getElementById(`tbody-${quadrantIndex}`);
-                tbody.innerHTML = '';
-                
-                const numbersMatrix = quadrantMapping[quadrantIndex];
-                
-                // Crea 3 righe
-                for (let row = 0; row < 3; row++) {
-                    const tr = document.createElement('tr');
-                    
-                    // Crea 5 colonne
-                    for (let col = 0; col < 5; col++) {
-                        const number = numbersMatrix[row][col];
-                        const smorfia = smorfiaNapoletana[number];
-                        
-                        const td = document.createElement('td');
-                        td.id = `cell-${number}`;
-                        td.dataset.number = number;
-                        td.dataset.smorfia = smorfia;
-                        td.textContent = number;
-                        td.title = `Numero ${number} - ${numeriInParole[number]}`;
-                        
-                        // Aggiungi tooltip Smorfia
-                        const tooltip = document.createElement('div');
-                        tooltip.className = 'smorfia-tooltip';
-                        tooltip.textContent = smorfia;
-                        td.appendChild(tooltip);
-                        
-                        td.addEventListener('click', () => {
-                            this.showNumberInfo(number);
-                        });
-                        
-                        tr.appendChild(td);
-                    }
-                    
-                    tbody.appendChild(tr);
-                }
-            }
-            
-            // Estrae un numero casuale
-            extractNumber() {
-                if (this.availableNumbers.length === 0) {
-                    this.showTombolaComplete();
-                    return null;
-                }
-                
-                const randomIndex = Math.floor(Math.random() * this.availableNumbers.length);
-                const extractedNumber = this.availableNumbers.splice(randomIndex, 1)[0];
-                
-                this.extractedNumbers.push(extractedNumber);
-                this.lastExtracted = extractedNumber;
-                
-                this.updateBoard();
-                this.updateStats();
-                this.updateHistory();
-                this.playExtractionSound(extractedNumber);
-                
-                // Annuncia il numero vocalmente con Smorfia
-                this.announceNumber(extractedNumber);
-                
-                return extractedNumber;
-            }
-            
-            // Aggiorna il tabellone
-            updateBoard() {
-                // Rimuovi evidenziazione precedente
-                document.querySelectorAll('.last-extracted').forEach(el => {
-                    el.classList.remove('last-extracted');
-                });
-                
-                // Evidenzia numeri estratti
-                this.extractedNumbers.forEach(num => {
-                    const element = document.getElementById(`cell-${num}`);
-                    if (element) {
-                        element.classList.add('extracted');
-                    }
-                });
-                
-                // Evidenzia ultimo estratto
-                if (this.lastExtracted) {
-                    const lastElement = document.getElementById(`cell-${this.lastExtracted}`);
-                    if (lastElement) {
-                        lastElement.classList.add('last-extracted');
-                        
-                        // Evidenzia il quadrante contenente l'ultimo estratto
-                        document.querySelectorAll('.quadrant').forEach(q => {
-                            q.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-                        });
-                        
-                        // Trova il quadrante che contiene il numero
-                        for (let i = 0; i < 6; i++) {
-                            const numbers = quadrantMapping[i].flat();
-                            if (numbers.includes(this.lastExtracted)) {
-                                const quadrantElement = document.getElementById(`quadrant-${i + 1}`);
-                                if (quadrantElement) {
-                                    quadrantElement.style.borderColor = 'var(--warning)';
-                                    quadrantElement.scrollIntoView({ 
-                                        behavior: 'smooth', 
-                                        block: 'center' 
-                                    });
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            
-            // Aggiorna le statistiche
-            updateStats() {
-                document.getElementById('lastNumber').textContent = this.lastExtracted || '-';
-            }
-            
-            // Aggiorna la cronologia con Smorfia
-            updateHistory() {
-                const historyList = document.getElementById('historyList');
-                historyList.innerHTML = '';
-                
-                const lastNumbers = [...this.extractedNumbers].reverse().slice(0, this.historyLimit);
-                
-                lastNumbers.forEach((num, index) => {
-                    const smorfia = smorfiaNapoletana[num];
-                    const historyItem = document.createElement('div');
-                    historyItem.className = `history-number ${index === 0 ? 'last' : ''}`;
-                    historyItem.textContent = num;
-                    historyItem.dataset.smorfia = smorfia;
-                    historyItem.title = `Numero ${num} - ${smorfia}`;
-                    
-                    if (index === 0) {
-                        historyItem.style.background = 'rgba(248, 150, 30, 0.6)';
-                        historyItem.style.transform = 'scale(1.1)';
-                    }
-                    
-                    historyList.appendChild(historyItem);
-                });
-            }
-            
-            // Mostra info numero con Smorfia
-            showNumberInfo(number) {
-                const isExtracted = this.extractedNumbers.includes(number);
-                const position = isExtracted ? this.extractedNumbers.indexOf(number) + 1 : null;
-                const smorfia = smorfiaNapoletana[number];
-                const message = isExtracted 
-                    ? `✅ Numero ${number} (${numeriInParole[number]})\n📜 Smorfia: ${smorfia}\n🎯 Estratto per ${position}°!`
-                    : `⏳ Numero ${number} (${numeriInParole[number]})\n📜 Smorfia: ${smorfia}\n⏳ Non ancora estratto`;
-                
-                alert(message);
-                
-                // Ripete l'annuncio vocale se cliccato
-                if (isExtracted && this.voiceEnabled) {
-                    this.announceNumber(number);
-                }
-            }
-            
-            // Tombola completata
-            showTombolaComplete() {
-                // Effetto festa
-                document.body.style.animation = 'celebrate 3s ease';
-                setTimeout(() => {
-                    document.body.style.animation = '';
-                }, 3000);
-                
-                // Annuncio vocale finale
-                if (this.voiceEnabled && this.speechSynth) {
-                    const utterance = new SpeechSynthesisUtterance("Tombola completata! Tutti i numeri sono stati estratti! Viva la Smorfia Napoletana!");
-                    utterance.lang = 'it-IT';
-                    utterance.volume = this.volume;
-                    this.speechSynth.speak(utterance);
-                }
-                
-                alert('🎉🎊 TOMBOLA COMPLETATA! 🎊🎉\n\nTutti i 90 numeri sono stati estratti!\n\n📜 La Smorfia Napoletana ha parlato!\n\nClicca "Reset" per iniziare una nuova partita.');
-            }
-            
-            // Reset partita
-            resetGame() {
-                if (this.extractedNumbers.length > 0 && 
-                    !confirm('Sei sicuro di voler resettare la partita?\nTutti i numeri estratti andranno persi.')) {
-                    return;
-                }
-                
-                this.availableNumbers = [...this.allNumbers];
-                this.extractedNumbers = [];
-                this.lastExtracted = null;
-                
-                // Reset tabellone
-                document.querySelectorAll('.quadrant-table td').forEach(td => {
-                    td.classList.remove('extracted', 'last-extracted');
-                });
-                
-                // Reset bordi quadranti
-                document.querySelectorAll('.quadrant').forEach(q => {
-                    q.style.borderColor = '';
-                });
-                
-                this.updateStats();
-                this.updateHistory();
-                
-                // Ferma eventuali annunci vocali
-                if (this.speechSynth) {
-                    this.speechSynth.cancel();
-                }
-                
-                // Nascondi annuncio visivo
-                document.getElementById('voiceAnnouncement').style.display = 'none';
-            }
-            
-            // Suono estrazione
-            playExtractionSound(number) {
-                try {
-                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                    const oscillator = audioContext.createOscillator();
-                    const gainNode = audioContext.createGain();
-                    
-                    oscillator.connect(gainNode);
-                    gainNode.connect(audioContext.destination);
-                    
-                    const baseFreq = 300 + (number % 10) * 30;
-                    oscillator.frequency.setValueAtTime(baseFreq, audioContext.currentTime);
-                    oscillator.type = 'triangle';
-                    
-                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
-                    
-                    oscillator.start();
-                    oscillator.stop(audioContext.currentTime + 0.5);
-                } catch (error) {
-                    // Audio non supportato
-                }
-            }
-            
-            // Event listeners
-            setupEventListeners() {
-                document.getElementById('extractBtn').addEventListener('click', () => {
-                    this.extractNumber();
-                });
-                
-                document.getElementById('resetBtn').addEventListener('click', () => {
-                    this.resetGame();
-                });
-                
-                // Controllo voce
-                document.getElementById('voiceToggle').addEventListener('change', (e) => {
-                    this.voiceEnabled = e.target.checked;
-                    if (!this.voiceEnabled && this.speechSynth) {
-                        this.speechSynth.cancel();
-                    }
-                });
-                
-                // Controllo volume
-                document.getElementById('volumeControl').addEventListener('input', (e) => {
-                    this.volume = parseFloat(e.target.value);
-                });
-                
-                this.setupKeyboardShortcuts();
-            }
-            
-            // Scorciatoie tastiera
-            setupKeyboardShortcuts() {
-                document.addEventListener('keydown', (event) => {
-                    if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
-                        return;
-                    }
-                    
-                    switch(event.key.toLowerCase()) {
-                        case ' ':
-                        case 'spacebar':
-                            event.preventDefault();
-                            this.extractNumber();
-                            break;
-                            
-                        case 'r':
-                            if (event.ctrlKey || event.metaKey) {
-                                event.preventDefault();
-                                this.resetGame();
-                            }
-                            break;
-                            
-                        case 'v':
-                            if (event.ctrlKey || event.metaKey) {
-                                event.preventDefault();
-                                const voiceToggle = document.getElementById('voiceToggle');
-                                voiceToggle.checked = !voiceToggle.checked;
-                                voiceToggle.dispatchEvent(new Event('change'));
-                            }
-                            break;
-                    }
-                });
-            }
-        }
+const SMORFIA=[null,
+["L'Italia","l'Italia"],["'A piccerella","la bambina"],["'A jatta","la gatta"],["'O puorco","il maiale"],["'A mano","la mano"],
+["Chella che guarda 'nterra","quella che guarda a terra"],["'O vasetto","il vasetto"],["'A Maronna","la Madonna"],["'A figliata","la prole"],["'E fasule","i fagioli"],
+["'E surice","i topolini"],["'O suldato","il soldato"],["Sant'Antonio","Sant'Antonio"],["'O mbriaco","l'ubriaco"],["'O guaglione","il ragazzo"],
+["'O culo","il sedere"],["'A disgrazzia","la disgrazia"],["'O sanghe","il sangue"],["'A resata","la risata"],["'A festa","la festa"],
+["'A femmena annura","la donna nuda"],["'O pazzo","il pazzo"],["'O scemo","lo scemo"],["'E gguardie","le guardie"],["Natale","Natale"],
+["Nanninella","la piccola Anna"],["'O cantero","il vaso da notte"],["'E zzizze","il seno"],["'O pate d''e criature","il padre dei bambini"],["'E palle d''o tenente","le palle del tenente"],
+["'O padrone 'e casa","il padrone di casa"],["'O capitone","il capitone"],["Ll'anne 'e Cristo","gli anni di Cristo"],["'A capa","la testa"],["L'aucelluzzo","l'uccellino"],
+["'E castagnelle","le nacchere"],["'O monaco","il monaco"],["'E mazzate","le botte"],["'A funa 'nganna","la corda al collo"],["'A noia","la noia"],
+["'O curtiello","il coltello"],["'O ccafè","il caffè"],["'A femmena 'ncopp' 'o balcone","la donna al balcone"],["'E ccancelle","il carcere"],["'O vino bbuono","il vino buono"],
+["'E denare","i soldi"],["'O muorto","il morto"],["'O muorto che parla","il morto che parla"],["'O piezzo 'e carne","il pezzo di carne"],["'O ppane","il pane"],
+["'O ciardino","il giardino"],["'A mamma","la mamma"],["'O viecchio","il vecchio"],["'O cappiello","il cappello"],["'A museca","la musica"],
+["'A caruta","la caduta"],["'O scartellato","il gobbo"],["'O paccotto","il pacco"],["'E pile","i peli"],["Se lamenta","si lamenta"],
+["'O cacciatore","il cacciatore"],["'O muorto acciso","il morto ammazzato"],["'A sposa","la sposa"],["'A sciammeria","la marsina"],["'O chianto","il pianto"],
+["'E ddoje zetelle","le due zitelle"],["'O totaro dint' 'a chitarra","il totano nella chitarra"],["'A zuppa cotta","la zuppa cotta"],["Sott' e 'ncoppa","sottosopra"],["'O palazzo","il palazzo"],
+["L'ommo 'e merda","l'uomo di poco conto"],["'A maraviglia","la meraviglia"],["'O spitale","l'ospedale"],["'A rotta","la grotta"],["Pullecenella","Pulcinella"],
+["'A funtana","la fontana"],["'E riavulille","i diavoletti"],["'A bella figliola","la bella ragazza"],["'O mariuolo","il ladro"],["'A vocca","la bocca"],
+["'E sciure","i fiori"],["'A tavula 'mbandita","la tavola imbandita"],["'O maletiempo","il maltempo"],["'A chiesa","la chiesa"],["Ll'aneme 'o priatorio","le anime del purgatorio"],
+["'A puteca","il negozio"],["'E perucchie","i pidocchi"],["'E casecavalle","i caciocavalli"],["'A vecchia","la vecchia"],["'A paura","la paura"]];
 
-        // Aggiungi animazione celebrazione
-        const celebrationStyle = document.createElement('style');
-        celebrationStyle.textContent = `
-            @keyframes celebrate {
-                0% { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
-                25% { background: linear-gradient(135deg, #16213e 0%, #0f3460 100%); }
-                50% { background: linear-gradient(135deg, #0f3460 0%, #533483 100%); }
-                75% { background: linear-gradient(135deg, #533483 0%, #1a1a2e 100%); }
-                100% { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
-            }
-        `;
-        document.head.appendChild(celebrationStyle);
+const BATTUTE={14:"Salute, Uberto!",22:"Uberto, ti chiamano!",23:"Ogni riferimento a Uberto è puramente casuale",25:"Buon Natale da Straffone!",34:"Quella col cappello rosso, ovviamente",42:"Uberto, il terzo della mattinata?",45:"Uberto ha già alzato il bicchiere",53:"Auguri Uberto, gli anni passano",54:"Il cappello di Natale di Uberto, of course",56:"Uberto sugli sci, in pratica",57:"Uberto dopo una giornata al Tecnomat",73:"Il naso di Uberto ne sa qualcosa",86:"Dove Uberto passa i sabati: Tecnomat",90:"Uberto quando arriva il conto"};
 
-        // Inizializza il gioco
-        document.addEventListener('DOMContentLoaded', () => {
-            window.tombolaGame = new TombolaGame();
-            
-            console.log('🎲 Tombola Giox & Family con Smorfia Napoletana Caricata!');
-            console.log('Tabellone: 6 quadranti 3x5 con logica sequenziale');
-            console.log('Scorciatoie:');
-            console.log('- Spazio = Estrai');
-            console.log('- Ctrl+R = Reset');
-            console.log('- Ctrl+V = Toggle Voce');
-            
-            // Messaggio iniziale di benvenuto (solo se la voce è attiva)
-            setTimeout(() => {
-                const voiceToggle = document.getElementById('voiceToggle');
-                if (voiceToggle.checked && window.tombolaGame.speechSynth) {
-                    const welcomeMsg = new SpeechSynthesisUtterance("Benvenuti alla Tombola Giox e Family! Con la Smorfia Napoletana! Pronti per estrarre i numeri!");
-                    welcomeMsg.lang = 'it-IT';
-                    welcomeMsg.volume = window.tombolaGame.volume;
-                    window.tombolaGame.speechSynth.speak(welcomeMsg);
-                }
-            }, 1000);
-        });
-    </script>
+const FOTO=[
+["straf1","Uberto si sta sistemando il cappello…"],
+["straf2","Uberto pesca il numero dalla sua scrivania in spiaggia"],
+["straf3","Un attimo, Uberto sta finendo il caffè…"],
+["straf4","Uberto cerca il numero nel parcheggio"],
+["straf5","Uberto sta asciugando il cane, il numero aspetta"],
+["straf6","Uberto ha affidato l'estrazione al cane"],
+["straf7","Il numero arriva via mare, con calma"],
+["straf8","Uberto si è perso dietro l'unicorno…"],
+["straffi_vale","Uberto prima finisce la cena, poi estrae"],
+["rick1","Uberto è andato a chiedere aiuto"],
+["giulio_con_oca","Uberto ha mandato l'oca a prendere il numero"],
+["arma_alain","Uberto sta facendo un selfie, aspettate"],
+["tecnomat","Uberto è andato da Tecnomat a comprare i numeri nuovi"],
+["olimpieri_davide","Consulto urgente prima dell'estrazione…"],
+["mesco","Uberto controlla il numero sul telefono…"],
+["cava_gio","Il Cavaliere Nero e il King: Uberto non è stato invitato"],
+["gio_cava","Il Cavaliere Nero e il King voltano le spalle a Uberto"]];
+const GENERICHE=["Straffone sta mescolando il panariello…","Uberto conta sulle dita, ci vuole pazienza…","Uberto ha perso gli occhiali…","Rullo di tamburi per Straffone…"];
+
+const $=i=>document.getElementById(i);
+const U=["","uno","due","tre","quattro","cinque","sei","sette","otto","nove"];
+const T=["","dieci","venti","trenta","quaranta","cinquanta","sessanta","settanta","ottanta","novanta"];
+const TEEN=["dieci","undici","dodici","tredici","quattordici","quindici","sedici","diciassette","diciotto","diciannove"];
+function parola(n){
+  if(n<10)return U[n];
+  if(n<20)return TEEN[n-10];
+  const t=Math.floor(n/10),u=n%10;let s=T[t];
+  if(u===1||u===8)s=s.slice(0,-1);
+  return s+(u===3?"tré":U[u]);
+}
+
+let state={drawn:[],voice:true,lastFoto:-1};
+let busy=false,timer=null;
+function save(){try{localStorage.setItem("tombolaUberto",JSON.stringify(state))}catch(e){}}
+
+/* modalità TV: in orizzontale il tabellone si adatta allo spazio disponibile */
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+function orizzontale(){
+  try{if(screen.orientation&&screen.orientation.type)return screen.orientation.type.startsWith("landscape")}catch(e){}
+  return screen.width>screen.height;
+}
+function adatta(){
+  const w=document.documentElement.clientWidth||innerWidth,h=innerHeight;
+  const tv=w>=480&&(inFrame?orizzontale():w>h);
+  const st=$("stage"),b=document.body;
+  b.classList.toggle("tv",tv);
+  if(!tv){st.style.removeProperty("--k");st.style.removeProperty("--top");b.style.height="";return}
+  /* fuori da claude.ai l'altezza dello schermo è affidabile; dentro claude.ai il riquadro si allunga col contenuto, quindi si usa la larghezza */
+  const fitH=!inFrame||h<=w*0.75;
+  const k=fitH?Math.min(w/1600,h/900):w/1600;
+  st.style.setProperty("--k",k);
+  if(fitH){b.style.height=h+"px";st.style.setProperty("--top",Math.max(0,(h-900*k)/2)+"px")}
+  else{b.style.height=(900*k)+"px";st.style.setProperty("--top","0px")}
+}
+addEventListener("resize",adatta);
+addEventListener("orientationchange",()=>setTimeout(adatta,300));
+document.addEventListener("fullscreenchange",()=>setTimeout(adatta,100));
+
+/* tabellone */
+let h="";
+for(let n=1;n<=90;n++){
+  const c=(n-1)%10,r=Math.floor((n-1)/10);
+  h+=`<div class="cell${(r===2||r===5)?" r3":""}" id="c${n}" style="grid-column:${c<5?c+1:c+2}">${n}</div>`;
+}
+$("board").innerHTML=h;
+
+function render(){
+  const d=state.drawn,last=d[d.length-1];
+  for(let n=1;n<=90;n++){const e=$("c"+n);e.classList.remove("on","last");if(d.includes(n))e.classList.add(n===last?"last":"on")}
+  $("count").textContent=d.length;
+  $("lastbig").textContent=last||"–";
+  $("lastsm").textContent=last?`${SMORFIA[last][0]} · ${SMORFIA[last][1]}`:"Uberto non ha ancora pescato niente";
+  $("recent").innerHTML=d.slice(-6,-1).reverse().map(n=>`<span>${n}</span>`).join("");
+  $("go").disabled=busy||d.length>=90;
+  $("go").textContent=d.length>=90?"Finiti!":"Estrai!";
+  $("voice").setAttribute("aria-pressed",state.voice);
+  $("voice").textContent="Voce: "+(state.voice?"sì":"no");
+  $("undo").disabled=!d.length;
+}
+
+/* audio */
+let ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){ac=null}return ac}
+function hit(t,vol,dur,freq){
+  const a=ac,len=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=b;f.type="bandpass";f.frequency.value=freq;g.gain.value=vol;
+  s.connect(f).connect(g).connect(a.destination);s.start(t);
+}
+function rullo(ms){
+  if(!audio())return;const t0=ac.currentTime;let t=0;
+  while(t<ms/1000-.15){hit(t0+t,.5+t/(ms/1000)*.6,.08,900);t+=Math.max(.035,.11-t*.025)}
+}
+function piatto(){if(!audio())return;const t=ac.currentTime;hit(t,1.4,.25,180);hit(t,.9,1.4,6000)}
+function parla(n){
+  if(!state.voice||!("speechSynthesis" in window))return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(`${parola(n)}! ${SMORFIA[n][1]}`);
+    u.lang="it-IT";u.rate=.9;
+    const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* foto */
+const IMG=window.IMG||{};const srcDi=n=>IMG[n]||`img/${n}.jpg`;
+const imgs=FOTO.map(f=>{const i=new Image();i.src=srcDi(f[0]);return i});
+function sceltaFoto(){let k;do{k=Math.floor(Math.random()*FOTO.length)}while(k===state.lastFoto&&FOTO.length>1);state.lastFoto=k;return k}
+function casuale(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
+
+function estrai(){
+  if(busy)return;
+  const rest=[];for(let n=1;n<=90;n++)if(!state.drawn.includes(n))rest.push(n);
+  if(!rest.length)return;
+  busy=true;render();audio();
+  try{speechSynthesis.cancel()}catch(e){}
+  const n=rest[casuale(rest.length)];
+  const k=sceltaFoto(),src=srcDi(FOTO[k][0]);
+  $("wi").src=src;$("wb").src=src;
+  $("wc").textContent=Math.random()<.75?FOTO[k][1]:GENERICHE[casuale(GENERICHE.length)];
+  const w=$("wait");w.style.setProperty("--d",WAIT_MS+"ms");
+  w.classList.remove("show");void w.offsetWidth;w.classList.add("show");
+  const wi=$("wi");wi.style.animation="none";void wi.offsetWidth;wi.style.animation="";
+  rullo(WAIT_MS);
+  timer=setTimeout(()=>mostra(n),WAIT_MS);
+}
+function mostra(n){
+  state.drawn.push(n);save();
+  $("wait").classList.remove("show");
+  $("nn").textContent=n;
+  $("nw").textContent=parola(n);
+  $("ns").textContent=SMORFIA[n][0];
+  $("ni").textContent=SMORFIA[n][1];
+  $("nj").textContent=BATTUTE[n]||"";
+  const o=$("num"),nn=$("nn");nn.style.animation="none";void nn.offsetWidth;nn.style.animation="";
+  o.classList.add("show");
+  piatto();setTimeout(()=>parla(n),350);
+  timer=setTimeout(chiudi,SHOW_MS);
+}
+function chiudi(){
+  clearTimeout(timer);
+  $("num").classList.remove("show");
+  busy=false;render();$("go").focus();
+}
+
+$("go").onclick=estrai;
+$("num").onclick=()=>{if($("num").classList.contains("show"))chiudi()};
+addEventListener("keydown",e=>{
+  if(e.code==="Space"||e.code==="Enter"){
+    if($("num").classList.contains("show")){e.preventDefault();chiudi();return}
+    if(!busy&&!(e.target.tagName==="BUTTON"&&e.target.id!=="go")){e.preventDefault();estrai()}
+  }
+  if(e.code==="Escape"&&$("num").classList.contains("show"))chiudi();
+});
+$("voice").onclick=()=>{state.voice=!state.voice;save();render();if(!state.voice)try{speechSynthesis.cancel()}catch(e){}};
+$("undo").onclick=()=>{if(busy)return;state.drawn.pop();save();render()};
+async function schermoIntero(){
+  try{
+    if(document.fullscreenElement){await document.exitFullscreen();return}
+    await document.documentElement.requestFullscreen({navigationUI:"hide"});
+    try{await screen.orientation.lock("landscape")}catch(e){}
+  }catch(e){$("full").textContent="Non disponibile qui"}
+  setTimeout(adatta,300);
+}
+$("full").onclick=schermoIntero;
+/* versione da aprire direttamente in Chrome: schermata iniziale che attiva schermo intero e audio */
+if(!inFrame){
+  const s=$("start");s.classList.add("show");
+  s.onclick=async()=>{audio();try{speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}await schermoIntero();s.classList.remove("show");$("full").textContent="Schermo intero"};
+}
+$("reset").onclick=()=>$("ask").classList.add("show");
+$("no").onclick=()=>$("ask").classList.remove("show");
+$("yes").onclick=()=>{state.drawn=[];save();$("ask").classList.remove("show");render()};
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+
+function start(d){
+  let s=d&&Array.isArray(d.drawn)?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem("tombolaUberto")||"null")}catch(e){}}
+  if(s&&Array.isArray(s.drawn))state={...state,...s,drawn:s.drawn.filter(n=>Number.isInteger(n)&&n>=1&&n<=90)};
+  adatta();render();
+}
+window.claude?.hot?.snapshot?.(()=>state);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
 </body>
 </html>
