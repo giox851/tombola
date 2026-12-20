@@ -85,6 +85,7 @@ aside{display:flex;flex-direction:column;gap:16px}
     </div>
     <div class="tools">
       <button id="voice" aria-pressed="true">Voce: sì</button>
+      <button id="music" aria-pressed="true">Musica: sì</button>
       <button id="undo">Annulla ultimo</button>
       <button id="full">Schermo intero</button>
       <button id="reset">Nuova partita</button>
@@ -255,7 +256,7 @@ function parola(n){
   return s+(u===3?"tré":U[u]);
 }
 
-let state={drawn:[],voice:true,lastFoto:-1};
+let state={drawn:[],voice:true,musica:true,pezzo:0,lastFoto:-1};
 let busy=false,timer=null;
 function save(){try{localStorage.setItem("tombolaUberto",JSON.stringify(state))}catch(e){}}
 
@@ -302,6 +303,8 @@ function render(){
   $("voice").setAttribute("aria-pressed",state.voice);
   $("voice").textContent="Voce: "+(state.voice?"sì":"no");
   $("undo").disabled=!d.length;
+  $("music").setAttribute("aria-pressed",state.musica);
+  $("music").textContent="Musica: "+(state.musica?"sì":"no");
 }
 
 /* audio */
@@ -330,6 +333,20 @@ function parla(n){
   }catch(e){}
 }
 
+/* sottofondo: la canzone di Uberto divisa in 8 pezzetti, uno a ogni ritorno al tabellone */
+const PEZZI=8,VOL=.6,bgm=new Audio();bgm.preload="auto";let fade=null;
+function suonaSottofondo(){
+  if(!state.musica||busy||$("start").classList.contains("show"))return;
+  clearInterval(fade);
+  const i=(state.pezzo%PEZZI)+1;state.pezzo=i%PEZZI;save();
+  try{bgm.pause();bgm.src=`audio/pezzo${i}.mp3`;bgm.volume=VOL;bgm.currentTime=0;const p=bgm.play();if(p)p.catch(()=>{})}catch(e){}
+}
+function fermaSottofondo(){
+  clearInterval(fade);
+  if(bgm.paused)return;
+  fade=setInterval(()=>{const v=bgm.volume-.1;if(v<=0){bgm.pause();bgm.volume=VOL;clearInterval(fade)}else bgm.volume=v},40);
+}
+
 /* foto */
 const IMG=window.IMG||{};const srcDi=n=>IMG[n]||`img/${n}.jpg`;
 const imgs=FOTO.map(f=>{const i=new Image();i.src=srcDi(f[0]);return i});
@@ -342,7 +359,7 @@ function estrai(){
   if(busy)return;
   const rest=[];for(let n=1;n<=90;n++)if(!state.drawn.includes(n))rest.push(n);
   if(!rest.length)return;
-  busy=true;render();audio();
+  busy=true;render();audio();fermaSottofondo();
   try{speechSynthesis.cancel()}catch(e){}
   const n=rest[casuale(rest.length)];
   const k=sceltaFoto(),src=srcDi(FOTO[k][0]);
@@ -374,6 +391,7 @@ function chiudi(){
   clearTimeout(timer);
   $("num").classList.remove("show");
   busy=false;render();$("go").focus();
+  setTimeout(suonaSottofondo,700);
 }
 
 $("go").onclick=estrai;
@@ -385,6 +403,7 @@ addEventListener("keydown",e=>{
   }
   if(e.code==="Escape"&&$("num").classList.contains("show"))chiudi();
 });
+$("music").onclick=()=>{state.musica=!state.musica;save();render();state.musica?suonaSottofondo():fermaSottofondo()};
 $("voice").onclick=()=>{state.voice=!state.voice;save();render();if(!state.voice)try{speechSynthesis.cancel()}catch(e){}};
 $("undo").onclick=()=>{if(busy)return;state.drawn.pop();save();render()};
 async function schermoIntero(){
@@ -399,7 +418,7 @@ $("full").onclick=schermoIntero;
 /* versione da aprire direttamente in Chrome: schermata iniziale che attiva schermo intero e audio */
 if(!inFrame){
   const s=$("start");s.classList.add("show");
-  s.onclick=async()=>{audio();try{speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}await schermoIntero();s.classList.remove("show");$("full").textContent="Schermo intero"};
+  s.onclick=async()=>{audio();try{speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}await schermoIntero();s.classList.remove("show");$("full").textContent="Schermo intero";suonaSottofondo()};
 }
 $("reset").onclick=()=>$("ask").classList.add("show");
 $("no").onclick=()=>$("ask").classList.remove("show");
