@@ -127,6 +127,10 @@ body.tv .tools button{font-size:18px;min-height:52px}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:kb var(--d,3.6s) ease-in forwards}
 @keyframes kb{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.05) rotate(-2deg)}70%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1.16) rotate(-1deg)}}
 .cap{position:relative;z-index:1;flex:none;margin:1.5vh auto 2vh;transform:rotate(-1deg);background:var(--red);color:#fff;padding:.4em 1em;border-radius:16px;font-size:clamp(18px,min(4vw,6.5vh),52px);text-align:center;width:min(94vw,1300px);line-height:1.12;border:4px solid var(--gold)}
+#wait.re{background:#3a2400}
+#wait.re .ph img{border:0;filter:drop-shadow(0 0 2.5vh var(--gold))}
+#wait.re .cap{background:var(--gold);color:#5a0b14;border-color:#fff;transform:rotate(0) scale(1.04);padding-top:.9em}
+#wait.re .cap::before{content:"";position:absolute;left:50%;top:-.75em;width:2.2em;height:1.2em;transform:translateX(-50%);background:var(--gold);clip-path:polygon(0 100%,0 15%,25% 55%,50% 0,75% 55%,100% 15%,100% 100%)}
 .bar{position:absolute;left:0;top:0;height:10px;background:var(--gold);width:0;z-index:2}
 #wait.show .bar{animation:bar var(--d,3.6s) linear forwards}
 @keyframes bar{to{width:100%}}
@@ -153,11 +157,14 @@ body.tv .tools button{font-size:18px;min-height:52px}
 <style>
 #start{background:var(--red);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3vh;padding:20px}
 #start.show{display:flex}
-#start img{width:min(30vh,40vw);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 70%;border:6px solid var(--gold);animation:wob 3s ease-in-out infinite}
+#start>img{width:min(30vh,40vw);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 70%;border:6px solid var(--gold);animation:wob 3s ease-in-out infinite}
 #start h2{margin:0;font-size:min(9vh,7vw);line-height:1.05;font-weight:400}
+#start .pat{display:flex;align-items:center;gap:2vw;font-weight:800;font-size:min(3.4vh,2.6vw);text-align:left;line-height:1.2}
+#start .pat img{width:min(18vh,15vw);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:62% 42%;border:4px solid var(--gold)}
+#start .pat b{font-weight:400;color:var(--gold);font-size:1.3em}
 #start p{margin:0;font-size:min(4.5vh,3.4vw);font-weight:800;background:var(--gold);color:#5a0b14;padding:.3em 1em;border-radius:14px}
 </style>
-<div class="ov" id="start"><img src="img/testa.jpg" alt=""><h2 class="big">La Tombola di Uberto</h2><p>Tocca qui per iniziare a schermo intero</p></div>
+<div class="ov" id="start"><img src="img/testa.jpg" alt=""><h2 class="big">La Tombola di Uberto</h2><p>Tocca qui per iniziare a schermo intero</p><div class="pat"><img src="img/giulio_con_oca.jpg" alt="Re Giuliano con la sua oca"><span>Sotto l'alto patrocinio di<br><b class="big">Sua Maestà Re Giuliano e la sua oca</b></span></div></div>
 <div class="ov" id="num" title="Clicca per tornare al tabellone">
   <img class="h1" src="img/testa.jpg" alt=""><img class="h2" src="img/testa.jpg" alt="">
   <div class="n big" id="nn"></div>
@@ -169,7 +176,7 @@ body.tv .tools button{font-size:18px;min-height:52px}
 
 <script>
 {
-const WAIT_MS=3600, SHOW_MS=6500;
+const WAIT_MS=5600, SHOW_MS=6500;
 
 const SMORFIA=[null,
 ["L'Italia","l'Italia"],["'A piccerella","la bambina"],["'A jatta","la gatta"],["'O puorco","il maiale"],["'A mano","la mano"],
@@ -203,14 +210,22 @@ const FOTO=[
 ["straf7","Il numero arriva via mare, con calma"],
 ["straf8","Uberto si è perso dietro l'unicorno…"],
 ["straffi_vale","Uberto prima finisce la cena, poi estrae"],
-["rick1","Uberto è andato a chiedere aiuto"],
-["giulio_con_oca","Uberto ha mandato l'oca a prendere il numero"],
+["rick1","L'amico Ricky scava col badile per trovare il numero di Uberto"],
+["giulio_con_oca","Sua Maestà Re Giuliano manda la sua oca a pescare il numero",1],
 ["arma_alain","Uberto sta facendo un selfie, aspettate"],
 ["tecnomat","Uberto è andato da Tecnomat a comprare i numeri nuovi"],
 ["olimpieri_davide","Consulto urgente prima dell'estrazione…"],
 ["mesco","Uberto controlla il numero sul telefono…"],
 ["cava_gio","Il Cavaliere Nero e il King: Uberto non è stato invitato"],
-["gio_cava","Il Cavaliere Nero e il King voltano le spalle a Uberto"]];
+["gio_cava","Il Cavaliere Nero e il King voltano le spalle a Uberto"],
+["straf15","Uberto si è riaddormentato sul panariello…"],
+["straf16","Uberto travestito da diavoletto: 77, 'e riavulille!"],
+["straf18","Uberto e la sua paperella aspettano il numero"],
+["armando","Uberto e l'amico Armando: campionato mondiale di cappellini"],
+["non_sa_giocare","Uberto ci prova, ma non sa giocare… neanche a tombola"],
+["armando_giuliano","Uberto con i suoi Armando e Giuliano: la banda dei baffetti"],
+["cuoricino","Il cuoricino matto di Uberto batte forte per l'estrazione"],
+["giuliano","Uberto col suo amico Giuliano: chi ha visto il numero?"]];
 const GENERICHE=["Straffone sta mescolando il panariello…","Uberto conta sulle dita, ci vuole pazienza…","Uberto ha perso gli occhiali…","Rullo di tamburi per Straffone…"];
 
 const $=i=>document.getElementById(i);
@@ -303,7 +318,9 @@ function parla(n){
 /* foto */
 const IMG=window.IMG||{};const srcDi=n=>IMG[n]||`img/${n}.jpg`;
 const imgs=FOTO.map(f=>{const i=new Image();i.src=srcDi(f[0]);return i});
-function sceltaFoto(){let k;do{k=Math.floor(Math.random()*FOTO.length)}while(k===state.lastFoto&&FOTO.length>1);state.lastFoto=k;return k}
+/* la foto del Re Giuliano con l'oca esce circa 3 volte più spesso delle altre */
+const POOL=FOTO.flatMap((f,i)=>f[2]?[i,i,i]:[i]);
+function sceltaFoto(){let k;do{k=POOL[Math.floor(Math.random()*POOL.length)]}while(k===state.lastFoto&&FOTO.length>1);state.lastFoto=k;return k}
 function casuale(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
 
 function estrai(){
@@ -315,7 +332,9 @@ function estrai(){
   const n=rest[casuale(rest.length)];
   const k=sceltaFoto(),src=srcDi(FOTO[k][0]);
   $("wi").src=src;$("wb").src=src;
-  $("wc").textContent=Math.random()<.75?FOTO[k][1]:GENERICHE[casuale(GENERICHE.length)];
+  const reale=!!FOTO[k][2];
+  $("wait").classList.toggle("re",reale);
+  $("wc").textContent=reale||Math.random()<.75?FOTO[k][1]:GENERICHE[casuale(GENERICHE.length)];
   const w=$("wait");w.style.setProperty("--d",WAIT_MS+"ms");
   w.classList.remove("show");void w.offsetWidth;w.classList.add("show");
   const wi=$("wi");wi.style.animation="none";void wi.offsetWidth;wi.style.animation="";
