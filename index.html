@@ -131,6 +131,16 @@ body.tv .tools button{font-size:18px;min-height:52px}
 #wait.re .ph img{border:0;filter:drop-shadow(0 0 2.5vh var(--gold))}
 #wait.re .cap{background:var(--gold);color:#5a0b14;border-color:#fff;transform:rotate(0) scale(1.04);padding-top:.9em}
 #wait.re .cap::before{content:"";position:absolute;left:50%;top:-.75em;width:2.2em;height:1.2em;transform:translateX(-50%);background:var(--gold);clip-path:polygon(0 100%,0 15%,25% 55%,50% 0,75% 55%,100% 15%,100% 100%)}
+#wait.amore{background:#5c0631}
+#wait.amore .blur{filter:blur(30px) brightness(.45) saturate(1.6) hue-rotate(-20deg)}
+#wait.amore .ph img{filter:drop-shadow(0 0 2.5vh #ff5a9a)}
+#wait.amore .cap{background:#e8175d;border-color:#ffd1e2;transform:rotate(1deg) scale(1.04);padding-top:.9em}
+#wait.amore .cap::before{content:"";position:absolute;left:50%;top:-1em;width:1.6em;height:1.45em;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88 L8 46 C-6 30 4 4 26 4 C38 4 46 12 50 20 C54 12 62 4 74 4 C96 4 106 30 92 46 Z' fill='%23e8175d' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M50 20 L42 38 L56 50 L44 66 L52 86' fill='none' stroke='%23fff' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:batte .8s ease-in-out infinite}
+@keyframes batte{50%{transform:translateX(-50%) scale(1.2)}}
+.cuori{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}
+#wait.amore .cuori{display:block}
+.cuori i{position:absolute;bottom:-10vh;width:6vh;height:5.4vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 88 L8 46 C-6 30 4 4 26 4 C38 4 46 12 50 20 C54 12 62 4 74 4 C96 4 106 30 92 46 Z' fill='%23e8175d' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M50 20 L42 38 L56 50 L44 66 L52 86' fill='none' stroke='%23fff' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.85;animation:sale 5s linear infinite}
+@keyframes sale{to{transform:translateY(-120vh) rotate(25deg)}}
 .bar{position:absolute;left:0;top:0;height:10px;background:var(--gold);width:0;z-index:2}
 #wait.show .bar{animation:bar var(--d,3.6s) linear forwards}
 @keyframes bar{to{width:100%}}
@@ -152,19 +162,24 @@ body.tv .tools button{font-size:18px;min-height:52px}
   <img class="blur" id="wb" alt="">
   <div class="bar"></div>
   <div class="ph"><img id="wi" alt="Uberto"></div>
+  <div class="cuori"><i style="left:2%;animation-delay:0s"></i><i style="left:9%;animation-delay:1.6s"></i><i style="left:14%;animation-delay:.7s"></i><i style="left:82%;animation-delay:2.2s"></i><i style="left:88%;animation-delay:.3s"></i><i style="left:94%;animation-delay:1.2s"></i></div>
   <div class="cap big" id="wc"></div>
 </div>
 <style>
 #start{background:var(--red);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3vh;padding:20px}
 #start.show{display:flex}
-#start>img{width:min(30vh,40vw);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 70%;border:6px solid var(--gold);animation:wob 3s ease-in-out infinite}
+#start>img{width:min(24vh,36vw);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 70%;border:6px solid var(--gold);animation:wob 3s ease-in-out infinite}
 #start h2{margin:0;font-size:min(9vh,7vw);line-height:1.05;font-weight:400}
 #start .pat{display:flex;align-items:center;gap:2vw;font-weight:800;font-size:min(3.4vh,2.6vw);text-align:left;line-height:1.2}
-#start .pat img{width:min(18vh,15vw);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:62% 42%;border:4px solid var(--gold)}
+#start .pat img{width:min(14vh,12vw);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:62% 42%;border:4px solid var(--gold)}
 #start .pat b{font-weight:400;color:var(--gold);font-size:1.3em}
+#start .pat b.rosa{color:#ffd1e2}
+#start .pat img.vale{object-position:22% 45%;border-color:#ff5a9a}
+#start .pat{justify-content:flex-start;width:min(90vw,62vh*1.8)}
+#start{gap:2.2vh}
 #start p{margin:0;font-size:min(4.5vh,3.4vw);font-weight:800;background:var(--gold);color:#5a0b14;padding:.3em 1em;border-radius:14px}
 </style>
-<div class="ov" id="start"><img src="img/testa.jpg" alt=""><h2 class="big">La Tombola di Uberto</h2><p>Tocca qui per iniziare a schermo intero</p><div class="pat"><img src="img/giulio_con_oca.jpg" alt="Re Giuliano con la sua oca"><span>Sotto l'alto patrocinio di<br><b class="big">Sua Maestà Re Giuliano e la sua oca</b></span></div></div>
+<div class="ov" id="start"><img src="img/testa.jpg" alt=""><h2 class="big">La Tombola di Uberto</h2><p>Tocca qui per iniziare a schermo intero</p><div class="pat"><img src="img/giulio_con_oca.jpg" alt="Re Giuliano con la sua oca"><span>Sotto l'alto patrocinio di<br><b class="big">Sua Maestà Re Giuliano e la sua oca</b></span></div><div class="pat"><img src="img/straffi_vale.jpg" alt="Vale" class="vale"><span>Con la partecipazione straordinaria di<br><b class="big rosa">Vale, l'amata che non ricambia</b></span></div></div>
 <div class="ov" id="num" title="Clicca per tornare al tabellone">
   <img class="h1" src="img/testa.jpg" alt=""><img class="h2" src="img/testa.jpg" alt="">
   <div class="n big" id="nn"></div>
@@ -198,7 +213,7 @@ const SMORFIA=[null,
 ["'E sciure","i fiori"],["'A tavula 'mbandita","la tavola imbandita"],["'O maletiempo","il maltempo"],["'A chiesa","la chiesa"],["Ll'aneme 'o priatorio","le anime del purgatorio"],
 ["'A puteca","il negozio"],["'E perucchie","i pidocchi"],["'E casecavalle","i caciocavalli"],["'A vecchia","la vecchia"],["'A paura","la paura"]];
 
-const BATTUTE={14:"Salute, Uberto!",22:"Uberto, ti chiamano!",23:"Ogni riferimento a Uberto è puramente casuale",25:"Buon Natale da Straffone!",34:"Quella col cappello rosso, ovviamente",42:"Uberto, il terzo della mattinata?",45:"Uberto ha già alzato il bicchiere",53:"Auguri Uberto, gli anni passano",54:"Il cappello di Natale di Uberto, of course",56:"Uberto sugli sci, in pratica",57:"Uberto dopo una giornata al Tecnomat",73:"Il naso di Uberto ne sa qualcosa",86:"Dove Uberto passa i sabati: Tecnomat",90:"Uberto quando arriva il conto"};
+const BATTUTE={14:"Salute, Uberto!",22:"Uberto, ti chiamano!",23:"Ogni riferimento a Uberto è puramente casuale",25:"Buon Natale da Straffone!",34:"Quella col cappello rosso, ovviamente",63:"Uberto ci spera ancora. Vale ha già detto di no",65:"Uberto dopo l'ennesimo no di Vale",78:"Vale, naturalmente. Uberto la guarda da lontano",42:"Uberto, il terzo della mattinata?",45:"Uberto ha già alzato il bicchiere",53:"Auguri Uberto, gli anni passano",54:"Il cappello di Natale di Uberto, of course",56:"Uberto sugli sci, in pratica",57:"Uberto dopo una giornata al Tecnomat",73:"Il naso di Uberto ne sa qualcosa",86:"Dove Uberto passa i sabati: Tecnomat",90:"Uberto quando arriva il conto"};
 
 const FOTO=[
 ["straf1","Uberto si sta sistemando il cappello…"],
@@ -209,9 +224,9 @@ const FOTO=[
 ["straf6","Uberto ha affidato l'estrazione al cane"],
 ["straf7","Il numero arriva via mare, con calma"],
 ["straf8","Uberto si è perso dietro l'unicorno…"],
-["straffi_vale","Uberto prima finisce la cena, poi estrae"],
+["straffi_vale",["Vale, la riccia bionda che Uberto non riesce a conquistare","Uberto offre la cena a Vale. Vale accetta solo la cena","Uberto ci prova con Vale da anni… lei ordina il dolce","Uberto sogna Vale. Vale sogna un altro"],"amore"],
 ["rick1","L'amico Ricky scava col badile per trovare il numero di Uberto"],
-["giulio_con_oca","Sua Maestà Re Giuliano manda la sua oca a pescare il numero",1],
+["giulio_con_oca","Sua Maestà Re Giuliano manda la sua oca a pescare il numero","re"],
 ["arma_alain","Uberto sta facendo un selfie, aspettate"],
 ["tecnomat","Uberto è andato da Tecnomat a comprare i numeri nuovi"],
 ["olimpieri_davide","Consulto urgente prima dell'estrazione…"],
@@ -318,7 +333,7 @@ function parla(n){
 /* foto */
 const IMG=window.IMG||{};const srcDi=n=>IMG[n]||`img/${n}.jpg`;
 const imgs=FOTO.map(f=>{const i=new Image();i.src=srcDi(f[0]);return i});
-/* la foto del Re Giuliano con l'oca esce circa 3 volte più spesso delle altre */
+/* le foto speciali (Re Giuliano con l'oca, Uberto e Vale) escono circa 3 volte più spesso delle altre */
 const POOL=FOTO.flatMap((f,i)=>f[2]?[i,i,i]:[i]);
 function sceltaFoto(){let k;do{k=POOL[Math.floor(Math.random()*POOL.length)]}while(k===state.lastFoto&&FOTO.length>1);state.lastFoto=k;return k}
 function casuale(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
@@ -332,9 +347,10 @@ function estrai(){
   const n=rest[casuale(rest.length)];
   const k=sceltaFoto(),src=srcDi(FOTO[k][0]);
   $("wi").src=src;$("wb").src=src;
-  const reale=!!FOTO[k][2];
-  $("wait").classList.toggle("re",reale);
-  $("wc").textContent=reale||Math.random()<.75?FOTO[k][1]:GENERICHE[casuale(GENERICHE.length)];
+  const tipo=FOTO[k][2]||"",cap=FOTO[k][1];
+  $("wait").classList.toggle("re",tipo==="re");
+  $("wait").classList.toggle("amore",tipo==="amore");
+  $("wc").textContent=Array.isArray(cap)?cap[casuale(cap.length)]:(tipo||Math.random()<.75?cap:GENERICHE[casuale(GENERICHE.length)]);
   const w=$("wait");w.style.setProperty("--d",WAIT_MS+"ms");
   w.classList.remove("show");void w.offsetWidth;w.classList.add("show");
   const wi=$("wi");wi.style.animation="none";void wi.offsetWidth;wi.style.animation="";
