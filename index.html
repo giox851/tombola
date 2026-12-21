@@ -241,7 +241,17 @@ const FOTO=[
 ["non_sa_giocare","Uberto ci prova, ma non sa giocare… neanche a tombola"],
 ["armando_giuliano","Uberto con i suoi Armando e Giuliano: la banda dei baffetti"],
 ["cuoricino","Il cuoricino matto di Uberto batte forte per l'estrazione"],
-["giuliano","Uberto col suo amico Giuliano: chi ha visto il numero?"]];
+["giuliano","Uberto col suo amico Giuliano: chi ha visto il numero?"],
+["str1","Le devote di San Uberto pregano per il prossimo numero"],
+["str2",["Uberto sfida la riccia bionda a beach tennis per fare colpo. Perde 6-0","Uberto a beach tennis con la riccia bionda: lei vince, lui spera"],"amore2"],
+["str3","Casco obbligatorio: l'estrazione di Uberto è uno sport estremo"],
+["str4","Trova Uberto nella foto: il primo che lo vede fa ambo (per finta)"],
+["str5","La banda al completo aspetta il numero di Uberto"],
+["str8","Uberto fa la spesa di Natale: i numeri erano finiti, ha preso i palloni"],
+["str9","Anche dal letto, Uberto non si perde un'estrazione"],
+["str10","Uberto non si accorge di chi ha alle spalle…"],
+["straff21","Uberto concentratissimo: sta calcolando il prossimo numero"],
+["straff22","Cena di gala: Uberto ha già macchiato lo smoking"]];
 const GENERICHE=["Straffone sta mescolando il panariello…","Uberto conta sulle dita, ci vuole pazienza…","Uberto ha perso gli occhiali…","Rullo di tamburi per Straffone…"];
 
 const $=i=>document.getElementById(i);
@@ -351,7 +361,7 @@ function fermaSottofondo(){
 const IMG=window.IMG||{};const srcDi=n=>IMG[n]||`img/${n}.jpg`;
 const imgs=FOTO.map(f=>{const i=new Image();i.src=srcDi(f[0]);return i});
 /* le foto speciali (Re Giuliano con l'oca, Uberto e Vale) escono circa 3 volte più spesso delle altre */
-const POOL=FOTO.flatMap((f,i)=>f[2]?[i,i,i]:[i]);
+const POOL=FOTO.flatMap((f,i)=>(f[2]==="re"||f[2]==="amore")?[i,i,i]:[i]);
 function sceltaFoto(){let k;do{k=POOL[Math.floor(Math.random()*POOL.length)]}while(k===state.lastFoto&&FOTO.length>1);state.lastFoto=k;return k}
 function casuale(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
 
@@ -366,7 +376,7 @@ function estrai(){
   $("wi").src=src;$("wb").src=src;
   const tipo=FOTO[k][2]||"",cap=FOTO[k][1];
   $("wait").classList.toggle("re",tipo==="re");
-  $("wait").classList.toggle("amore",tipo==="amore");
+  $("wait").classList.toggle("amore",tipo.startsWith("amore"));
   $("wc").textContent=Array.isArray(cap)?cap[casuale(cap.length)]:(tipo||Math.random()<.75?cap:GENERICHE[casuale(GENERICHE.length)]);
   const w=$("wait");w.style.setProperty("--d",WAIT_MS+"ms");
   w.classList.remove("show");void w.offsetWidth;w.classList.add("show");
